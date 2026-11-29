@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <title>الحاسبات الذكية</title>
 
 <style>
@@ -17,14 +15,51 @@ padding:20px;
 }
 
 .container{
-max-width:1000px;
+max-width:1200px;
 margin:auto;
 }
 
 h1{
 text-align:center;
 color:#1565c0;
-margin-bottom:30px;
+margin-bottom:20px;
+}
+
+.searchContainer{
+display:flex;
+align-items:center;
+background:white;
+padding:12px;
+border-radius:16px;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
+margin-bottom:20px;
+}
+
+#searchBox{
+flex:1;
+border:none;
+outline:none;
+font-size:18px;
+padding:10px;
+}
+
+#searchCount{
+background:#1565c0;
+color:white;
+padding:6px 12px;
+border-radius:20px;
+font-weight:bold;
+margin-right:10px;
+}
+
+#clearSearch{
+width:40px;
+height:40px;
+border:none;
+border-radius:50%;
+background:#e53935;
+color:white;
+cursor:pointer;
 }
 
 .section{
@@ -39,8 +74,7 @@ font-weight:bold;
 
 .grid{
 display:grid;
-grid-template-columns:
-repeat(auto-fit,minmax(250px,1fr));
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
 gap:15px;
 margin-top:15px;
 }
@@ -62,186 +96,284 @@ transform:translateY(-3px);
 }
 
 </style>
-
 </head>
 
 <body>
 
 <div class="container">
 
-<h1>
-📊 الحاسبات الذكية
-</h1>
+<h1>📊 الحاسبات الذكية</h1>
 
-<div class="section">
-💰 الاستثمار والادخار
+<div class="searchContainer">
+
+<input
+type="text"
+id="searchBox"
+placeholder="🔍 ابحث عن حاسبة..."
+onkeyup="searchCalculators()">
+
+<span id="searchCount">0</span>
+
+<button
+id="clearSearch"
+onclick="clearSearch()">
+
+✖
+
+</button>
+
 </div>
+
+<div class="section">💰 المال والاستثمار</div>
 
 <div class="grid">
 
-<a class="card" href="الادخار.html">
+<a class="card" href="الادخار.html"
+data-keywords="ادخار توفير مال">
 💰 الادخار
 </a>
 
-<a class="card" href="الاستثمار الشهري.html">
+<a class="card" href="الاستثمار الشهري.html"
+data-keywords="استثمار شهري">
 📈 الاستثمار الشهري
 </a>
 
-<a class="card" href="العائد على الاستثمار.html">
+<a class="card" href="العائد على الاستثمار.html"
+data-keywords="roi استثمار ارباح">
 📊 العائد على الاستثمار
 </a>
 
-<a class="card" href="العائد الايجاري.html">
+<a class="card" href="العائد الإيجاري.html"
+data-keywords="عقار ايجار">
 🏠 العائد الإيجاري
 </a>
 
-<a class="card" href="الفائدة المركبة.html">
+<a class="card" href="الفائدة المركبة.html"
+data-keywords="استثمار تراكم">
 📈 الفائدة المركبة
 </a>
 
-<a class="card" href="الأسهم.html">
+<a class="card" href="الأسهم.html"
+data-keywords="سوق تداول">
 📉 الأسهم
 </a>
 
+<a class="card" href="التضخم.html"
+data-keywords="غلاء اسعار">
+📈 التضخم
+</a>
+
+<a class="card" href="ملف التقاعد.html"
+data-keywords="تقاعد تقاعد مبكر">
+🏖️ التقاعد
+</a>
+
 </div>
 
-<div class="section">
-🏠 العقار والبناء
-</div>
+<div class="section">🏠 العقار والبناء</div>
 
 <div class="grid">
 
-<a class="card" href="التمويل العقاري.html">
+<a class="card" href="التمويل العقاري.html"
+data-keywords="بنك قرض منزل">
 🏡 التمويل العقاري
 </a>
 
-<a class="card" href="مساحة الأرض.html">
-📐 مساحة الأرض
-</a>
-
-<a class="card" href="بناء منزل.html">
+<a class="card" href="بناء منزل.html"
+data-keywords="فلة بيت منزل">
 🏗️ بناء منزل
 </a>
 
-<a class="card" href="تكلفة البناء.html">
+<a class="card" href="تكلفة البناء.html"
+data-keywords="عظم تشطيب">
 💵 تكلفة البناء
 </a>
 
+<a class="card" href="مساحة الأرض.html"
+data-keywords="ارض عقار">
+📐 مساحة الأرض
+</a>
+
 </div>
 
-<div class="section">
-🚗 السيارات والنقل
-</div>
+<div class="section">🚗 السيارات والنقل</div>
 
 <div class="grid">
 
-<a class="card" href="السيارة.html">
-🚗 تكلفة السيارة
+<a class="card" href="السيارة.html"
+data-keywords="مركبة سيارة تكلفة">
+🚗 السيارة
 </a>
 
-<a class="card" href="استهلاك الوقود.html">
-⛽ استهلاك الوقود
-</a>
-
-<a class="card" href="تمويل السيارات.html">
+<a class="card" href="تمويل السيارات.html"
+data-keywords="قسط سيارة">
 🚙 تمويل السيارات
 </a>
 
+<a class="card" href="استهلاك الوقود.html"
+data-keywords="بنزين ديزل">
+⛽ استهلاك الوقود
+</a>
+
 </div>
 
-<div class="section">
-🪙 الذهب والزكاة
-</div>
+<div class="section">🪙 الذهب والزكاة</div>
 
 <div class="grid">
 
-<a class="card" href="الذهب.html">
+<a class="card" href="الذهب.html"
+data-keywords="ذهب سبائك جرام">
 🪙 الذهب
 </a>
 
-<a class="card" href="الزكاة.html">
-☪️ الزكاة
-</a>
-
-<a class="card" href="حاسبة الزكاة.html">
-💰 حاسبة الزكاة
+<a class="card" href="حاسبة الزكاة.html"
+data-keywords="زكاة مال">
+☪️ حاسبة الزكاة
 </a>
 
 </div>
 
-<div class="section">
-📋 الإدارة المالية
-</div>
+<div class="section">📋 الإدارة المالية</div>
 
 <div class="grid">
 
-<a class="card" href="صافي الثروة.html">
+<a class="card" href="صافي الثروة.html"
+data-keywords="ثروة اصول ديون">
 💎 صافي الثروة
 </a>
 
-<a class="card" href="المصاريف المنزلية.html">
+<a class="card" href="المصاريف المنزلية.html"
+data-keywords="ميزانية منزل">
 🏠 المصاريف المنزلية
 </a>
 
-<a class="card" href="القرض.html">
+<a class="card" href="القرض.html"
+data-keywords="قرض بنك">
 🏦 القرض
 </a>
 
-<a class="card" href="سداد الديون.html">
+<a class="card" href="سداد الديون.html"
+data-keywords="ديون سداد">
 📉 سداد الديون
 </a>
 
 </div>
 
-<div class="section">
-❤️ الصحة والحياة
-</div>
+<div class="section">❤️ الصحة والأسرة</div>
 
 <div class="grid">
 
-<a class="card" href="ideal-weight.html">
-⚖️ الوزن المثالي
-</a>
+<a class="card" href="ideal-weight.html">⚖️ الوزن المثالي</a>
 
-<a class="card" href="نسبة الدهون.html">
-🔥 نسبة الدهون
-</a>
+<a class="card" href="نسبة الدهون.html">🔥 نسبة الدهون</a>
 
-<a class="card" href="حاسبة مؤشر كتلة الجسم.html">
-📏 مؤشر كتلة الجسم
-</a>
+<a class="card" href="حاسبة مؤشر كتلة الجسم.html">📏 مؤشر كتلة الجسم</a>
 
-<a class="card" href="احتياج الماء.html">
-💧 احتياج الماء
-</a>
+<a class="card" href="احتياج الماء.html">💧 احتياج الماء</a>
 
-<a class="card" href="السعرات الحرارية.html">
-🍎 السعرات الحرارية
-</a>
+<a class="card" href="السعرات الحرارية.html">🍎 السعرات الحرارية</a>
 
-<a class="card" href="الحمل.html">
-🤰 الحمل
-</a>
+<a class="card" href="الحمل.html">🤰 الحمل</a>
 
-<a class="card" href="حاسبة نمو الجنين.html">
-👶 نمو الجنين
-</a>
+<a class="card" href="حاسبة التبويض.html">🗓️ التبويض</a>
 
-<a class="card" href="حاسبة التبويض.html">
-🗓️ التبويض
-</a>
+<a class="card" href="حاسبة نمو الجنين.html">👶 نمو الجنين</a>
 
-<a class="card" href="حاسبة عمر الطفل.html">
-🧒 عمر الطفل
-</a>
+<a class="card" href="حاسبة عمر الطفل.html">🧒 عمر الطفل</a>
 
-<a class="card" href="الخصوبة.html">
-❤️ الخصوبة
-</a>
+<a class="card" href="حاسبة أفضل أيام الحمل.html">❤️ أفضل أيام الحمل</a>
+
+<a class="card" href="حاسبة الدورة الشهرية.html">📅 الدورة الشهرية</a>
+
+<a class="card" href="الخصوبة.html">🌷 الخصوبة</a>
 
 </div>
 
 </div>
+
+<script>
+
+function normalizeArabic(text){
+
+return text
+.toLowerCase()
+.replace(/[أإآ]/g,"ا")
+.replace(/ة/g,"ه")
+.replace(/ى/g,"ي")
+.replace(/ؤ/g,"و")
+.replace(/ئ/g,"ي")
+.replace(/ـ/g,"")
+.trim();
+
+}
+
+function searchCalculators(){
+
+const filter =
+normalizeArabic(
+document.getElementById("searchBox").value
+);
+
+const cards =
+document.querySelectorAll(".card");
+
+let visible = 0;
+
+cards.forEach(function(card){
+
+const text =
+normalizeArabic(card.textContent);
+
+const keywords =
+normalizeArabic(
+card.dataset.keywords || ""
+);
+
+if(
+text.includes(filter) ||
+keywords.includes(filter)
+){
+
+card.style.display="block";
+visible++;
+
+}else{
+
+card.style.display="none";
+
+}
+
+});
+
+document.getElementById(
+"searchCount"
+).textContent = visible;
+
+}
+
+function clearSearch(){
+
+document.getElementById(
+"searchBox"
+).value="";
+
+searchCalculators();
+
+}
+
+window.onload=function(){
+
+document.getElementById(
+"searchCount"
+).textContent =
+
+document.querySelectorAll(
+".card"
+).length;
+
+}
+
+</script>
 
 </body>
 </html>
