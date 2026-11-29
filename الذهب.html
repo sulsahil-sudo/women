@@ -1,11 +1,25 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
 <title>حاسبة الذهب الاحترافية</title>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <style>
+
+*{
+box-sizing:border-box;
+}
+
 body{
 font-family:Tahoma,sans-serif;
 background:#fffbea;
@@ -27,20 +41,22 @@ text-decoration:none;
 border-radius:50%;
 font-size:22px;
 font-weight:bold;
+z-index:999;
 }
 
 .box{
-max-width:700px;
+max-width:900px;
 margin:70px auto;
 background:white;
 padding:20px;
 border-radius:20px;
-box-shadow:0 0 15px #ddd;
+box-shadow:0 0 15px rgba(0,0,0,.12);
 }
 
 h2{
 text-align:center;
 color:#b8860b;
+margin-bottom:20px;
 }
 
 label{
@@ -49,13 +65,13 @@ margin:12px 0 8px;
 font-weight:bold;
 }
 
-input,select{
+input,
+select{
 width:100%;
 padding:14px;
 font-size:18px;
 border:1px solid #ddd;
 border-radius:12px;
-box-sizing:border-box;
 }
 
 button{
@@ -70,12 +86,30 @@ font-size:18px;
 cursor:pointer;
 }
 
+button:hover{
+opacity:.95;
+}
+
 .printBtn{
 background:#1565c0;
 }
 
+.pdfBtn{
+background:#ef6c00;
+}
+
 .resetBtn{
 background:#666;
+}
+
+.infoBox{
+margin-top:12px;
+padding:12px;
+background:#fff8dc;
+border:1px solid #f0d98c;
+border-radius:12px;
+line-height:1.8;
+color:#8a6d3b;
 }
 
 #result{
@@ -84,144 +118,643 @@ margin-top:20px;
 padding:15px;
 background:#fff8dc;
 border-radius:12px;
-line-height:2;
-font-weight:bold;
-text-align:center;
 }
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#b8860b;
+margin-top:8px;
+}
+
+.chartCard{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#chartContainer{
+display:none;
+}
+
+#goldChart,
+#goldPieChart{
+max-height:420px;
+margin-top:20px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+margin:0;
+padding:0;
+}
+
+@media(prefers-color-scheme:dark){
+
+body{
+background:#121212;
+}
+
+.box,
+.chartCard,
+.resultCard{
+background:#202124;
+color:#eee;
+}
+
+.resultTitle{
+color:#ccc;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+padding:10px;
+}
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+#goldChart,
+#goldPieChart{
+max-height:280px;
+}
+
+}
+
 </style>
+
 </head>
 
 <body>
 
-<a href="index.html" class="close">✖</a>
+<a href="index.html"
+class="close">✖</a>
 
 <div class="box">
 
-<h2>🪙 حاسبة الذهب الاحترافية</h2>
+<h2>
+🪙 حاسبة الذهب الاحترافية
+</h2>
 
-<label>عيار الذهب</label>
+<div class="infoBox">
+
+✅ حساب الربح والخسارة
+
+✅ المصنعية والضريبة
+
+✅ سعر التعادل
+
+✅ زكاة الذهب
+
+✅ النصاب
+
+✅ الرسوم البيانية
+
+✅ PDF
+
+</div>
+
+<label>
+عيار الذهب
+</label>
 
 <select id="karat">
-<option value="24">24</option>
-<option value="22">22</option>
-<option value="21" selected>21</option>
-<option value="18">18</option>
+
+<option value="24">
+24
+</option>
+
+<option value="22">
+22
+</option>
+
+<option value="21" selected>
+21
+</option>
+
+<option value="18">
+18
+</option>
+
 </select>
 
-<label>الوزن (جرام)</label>
-<input type="number" id="grams">
+<label>
+الوزن (جرام)
+</label>
 
-<label>سعر شراء الجرام</label>
-<input type="number" id="buyPrice">
+<input
+type="number"
+id="grams">
 
-<label>السعر الحالي للجرام</label>
-<input type="number" id="currentPrice">
+<label>
+سعر شراء الجرام
+</label>
 
-<label>المصنعية لكل جرام</label>
-<input type="number" id="making" value="0">
+<input
+type="number"
+id="buyPrice">
 
-<label>الضريبة (%)</label>
-<input type="number" id="vat" value="15">
+<label>
+السعر الحالي للجرام
+</label>
+
+<input
+type="number"
+id="currentPrice">
+
+<label>
+المصنعية لكل جرام
+</label>
+
+<input
+type="number"
+id="making"
+value="0">
+
+<label>
+الضريبة (%)
+</label>
+
+<input
+type="number"
+id="vat"
+value="15">
+
+<label>
+سعر جرام الذهب 24 للنصاب
+</label>
+
+<input
+type="number"
+id="gold24Price"
+value="420">
 
 <button onclick="calculateGold()">
-احسب
+
+🪙 احسب
+
 </button>
 
-<button class="printBtn"
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إظهار / إخفاء الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+class="pdfBtn"
+onclick="exportPDF()">
+
+📄 تصدير PDF
+
+</button>
+
+<button
+class="printBtn"
 onclick="window.print()">
+
 🖨️ طباعة النتائج
+
 </button>
 
-<button class="resetBtn"
+<button
+class="resetBtn"
 onclick="clearSaved()">
+
 🗑️ حذف البيانات المحفوظة
+
 </button>
 
 <div id="result"></div>
 
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas
+id="goldChart">
+</canvas>
+
+<canvas
+id="goldPieChart">
+</canvas>
+
 </div>
-<script>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
 
 window.onload=function(){
 
 const grams=
-localStorage.getItem("gold_grams");
+localStorage.getItem(
+"gold_grams"
+);
 
 const buyPrice=
-localStorage.getItem("gold_buyPrice");
+localStorage.getItem(
+"gold_buyPrice"
+);
 
 const currentPrice=
-localStorage.getItem("gold_currentPrice");
+localStorage.getItem(
+"gold_currentPrice"
+);
 
 const making=
-localStorage.getItem("gold_making");
+localStorage.getItem(
+"gold_making"
+);
 
 const vat=
-localStorage.getItem("gold_vat");
+localStorage.getItem(
+"gold_vat"
+);
 
 const karat=
-localStorage.getItem("gold_karat");
+localStorage.getItem(
+"gold_karat"
+);
+
+const gold24Price=
+localStorage.getItem(
+"gold_gold24Price"
+);
 
 const savedResult=
-localStorage.getItem("gold_result");
+localStorage.getItem(
+"gold_result"
+);
 
 if(grams)
-document.getElementById("grams").value=
-grams;
+document.getElementById(
+"grams"
+).value=grams;
 
 if(buyPrice)
-document.getElementById("buyPrice").value=
-buyPrice;
+document.getElementById(
+"buyPrice"
+).value=buyPrice;
 
 if(currentPrice)
-document.getElementById("currentPrice").value=
-currentPrice;
+document.getElementById(
+"currentPrice"
+).value=currentPrice;
 
 if(making)
-document.getElementById("making").value=
-making;
+document.getElementById(
+"making"
+).value=making;
 
 if(vat)
-document.getElementById("vat").value=
-vat;
+document.getElementById(
+"vat"
+).value=vat;
 
 if(karat)
-document.getElementById("karat").value=
-karat;
+document.getElementById(
+"karat"
+).value=karat;
+
+if(gold24Price)
+document.getElementById(
+"gold24Price"
+).value=
+gold24Price;
 
 if(savedResult){
 
-document.getElementById("result")
-.style.display="block";
+document.getElementById(
+"result"
+).style.display=
+"block";
 
-document.getElementById("result")
-.innerHTML=savedResult;
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
 
 }
 
 };
 
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display=
+"none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=
+message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function toggleChart(){
+
+const chart=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+chart.style.display==="none"
+){
+
+chart.style.display=
+"block";
+
+}else{
+
+chart.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+if(
+!window.goldChartInstance
+){
+
+showNotification(
+"⚠️ احسب النتائج أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+document.getElementById(
+"goldChart"
+);
+
+const link=
+document.createElement(
+"a"
+);
+
+link.download=
+"gold-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function exportPDF(){
+
+const result=
+document.getElementById(
+"result"
+);
+
+if(
+result.innerText.trim()===""
+){
+
+showNotification(
+"⚠️ لا توجد نتائج للتصدير"
+);
+
+return;
+
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf=
+new jsPDF();
+
+pdf.setFontSize(
+16
+);
+
+pdf.text(
+"Gold Report",
+20,
+20
+);
+
+const lines=
+pdf.splitTextToSize(
+result.innerText,
+170
+);
+
+pdf.text(
+lines,
+20,
+40
+);
+
+pdf.save(
+"gold-report.pdf"
+);
+
+showNotification(
+"✅ تم إنشاء ملف PDF"
+);
+
+}
+
 function clearSaved(){
 
-localStorage.removeItem("gold_grams");
-localStorage.removeItem("gold_buyPrice");
-localStorage.removeItem("gold_currentPrice");
-localStorage.removeItem("gold_making");
-localStorage.removeItem("gold_vat");
-localStorage.removeItem("gold_karat");
-localStorage.removeItem("gold_result");
+localStorage.removeItem(
+"gold_grams"
+);
 
-document.getElementById("grams").value="";
-document.getElementById("buyPrice").value="";
-document.getElementById("currentPrice").value="";
-document.getElementById("making").value="0";
-document.getElementById("vat").value="15";
-document.getElementById("karat").value="21";
+localStorage.removeItem(
+"gold_buyPrice"
+);
 
-document.getElementById("result").innerHTML="";
-document.getElementById("result").style.display="none";
+localStorage.removeItem(
+"gold_currentPrice"
+);
 
-alert("تم حذف البيانات المحفوظة");
+localStorage.removeItem(
+"gold_making"
+);
+
+localStorage.removeItem(
+"gold_vat"
+);
+
+localStorage.removeItem(
+"gold_karat"
+);
+
+localStorage.removeItem(
+"gold_gold24Price"
+);
+
+localStorage.removeItem(
+"gold_result"
+);
+
+document.getElementById(
+"grams"
+).value="";
+
+document.getElementById(
+"buyPrice"
+).value="";
+
+document.getElementById(
+"currentPrice"
+).value="";
+
+document.getElementById(
+"making"
+).value="0";
+
+document.getElementById(
+"vat"
+).value="15";
+
+document.getElementById(
+"gold24Price"
+).value="420";
+
+document.getElementById(
+"karat"
+).value="21";
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display=
+"none";
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"none";
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
 
 }
 
@@ -229,50 +762,85 @@ function calculateGold(){
 
 const karat=
 parseFloat(
-document.getElementById("karat").value
+document.getElementById(
+"karat"
+).value
 );
 
 const grams=
 parseFloat(
-document.getElementById("grams").value
+document.getElementById(
+"grams"
+).value
 );
 
 const buyPrice=
 parseFloat(
-document.getElementById("buyPrice").value
+document.getElementById(
+"buyPrice"
+).value
 );
 
 const currentPrice=
 parseFloat(
-document.getElementById("currentPrice").value
+document.getElementById(
+"currentPrice"
+).value
 );
 
 const making=
 parseFloat(
-document.getElementById("making").value
+document.getElementById(
+"making"
+).value
 ) || 0;
 
 const vat=
 parseFloat(
-document.getElementById("vat").value
+document.getElementById(
+"vat"
+).value
 ) || 0;
 
+const gold24Price=
+parseFloat(
+document.getElementById(
+"gold24Price"
+).value
+);
+
 if(
-isNaN(grams) ||
-isNaN(buyPrice) ||
-isNaN(currentPrice)
+
+isNaN(grams)||
+isNaN(buyPrice)||
+isNaN(currentPrice)||
+isNaN(gold24Price)
+
 ){
-alert("أدخل جميع البيانات");
+
+showNotification(
+"⚠️ أدخل جميع البيانات المطلوبة"
+);
+
 return;
+
 }
 
 if(
-grams<=0 ||
-buyPrice<=0 ||
-currentPrice<=0
+
+grams<=0||
+buyPrice<=0||
+currentPrice<=0||
+gold24Price<=0
+
 ){
-alert("القيم يجب أن تكون أكبر من صفر");
+
+showNotification(
+"⚠️ القيم يجب أن تكون أكبر من صفر"
+);
+
 return;
+
 }
 
 localStorage.setItem(
@@ -304,106 +872,303 @@ localStorage.setItem(
 "gold_karat",
 karat
 );
-  const baseCost =
+
+localStorage.setItem(
+"gold_gold24Price",
+gold24Price
+);
+  
+// تكلفة الشراء الأساسية
+
+const baseCost =
 grams * buyPrice;
+
+// تكلفة المصنعية
 
 const makingCost =
 grams * making;
 
+// الضريبة
+
 const vatAmount =
-(baseCost + makingCost) *
+(
+baseCost +
+makingCost
+)
+*
 (vat / 100);
+
+// إجمالي تكلفة الشراء
 
 const totalCost =
 baseCost +
 makingCost +
 vatAmount;
 
-const sellValue =
-grams * currentPrice;
+// القيمة الحالية
+
+const currentValue =
+grams *
+currentPrice;
+
+// الربح أو الخسارة
 
 const netProfit =
-sellValue - totalCost;
+currentValue -
+totalCost;
+
+// نسبة الربح
 
 const percent =
-(netProfit / totalCost) * 100;
+
+totalCost > 0
+?
+(netProfit / totalCost) * 100
+:
+0;
+
+// سعر التعادل
+
+const breakEvenPrice =
+totalCost / grams;
+
+// النصاب
+
+const nisabValue =
+85 *
+gold24Price;
+
+// حالة النصاب
+
+const reachedNisab =
+currentValue >= nisabValue;
+
+// الزكاة
+
+const zakatAmount =
+reachedNisab
+?
+currentValue * 0.025
+:
+0;
+
+// النتائج
 
 const result =
-document.getElementById('result');
+document.getElementById(
+"result"
+);
 
-result.style.display='block';
+result.style.display =
+"block";
 
-result.innerHTML=`
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
 
 🪙 العيار
 
-<br><br>
+</div>
+
+<div class="resultValue">
 
 ${karat}
 
-<br><br>
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
 
 ⚖️ الوزن
 
-<br><br>
+</div>
 
-${grams} جرام
+<div class="resultValue">
 
-<br><br>
+${grams}
 
-💰 قيمة الذهب قبل المصنعية والضريبة
+جرام
 
-<br><br>
+</div>
 
-${baseCost.toFixed(2)} ريال
+</div>
 
-<br><br>
+<div class="resultCard">
 
-🔨 المصنعية
+<div class="resultTitle">
 
-<br><br>
+💰 إجمالي تكلفة الشراء
 
-${makingCost.toFixed(2)} ريال
+</div>
 
-<br><br>
+<div class="resultValue">
 
-🧾 الضريبة
+${totalCost.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
 
-<br><br>
+ريال
 
-${vatAmount.toFixed(2)} ريال
+</div>
 
-<br><br>
+</div>
 
-💵 إجمالي تكلفة الشراء
+<div class="resultCard">
 
-<br><br>
+<div class="resultTitle">
 
-${totalCost.toFixed(2)} ريال
+🏷️ القيمة الحالية
 
-<br><br>
+</div>
 
-🏷️ سعر البيع الحالي
+<div class="resultValue">
 
-<br><br>
+${currentValue.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
 
-${sellValue.toFixed(2)} ريال
+ريال
 
-<br><br>
+</div>
 
-✅ المكسب الصافي
+</div>
 
-<br><br>
+<div class="resultCard">
 
-${netProfit.toFixed(2)} ريال
+<div class="resultTitle">
 
-<br><br>
+${netProfit >= 0
+? "✅ الربح الصافي"
+: "📉 الخسارة الصافية"}
+
+</div>
+
+<div class="resultValue">
+
+${netProfit.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
 
 📊 نسبة الربح أو الخسارة
 
-<br><br>
+</div>
 
-${percent.toFixed(2)} %
+<div class="resultValue">
+
+${percent.toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📍 سعر التعادل
+
+</div>
+
+<div class="resultValue">
+
+${breakEvenPrice.toFixed(2)}
+
+ريال / جرام
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🕌 قيمة النصاب
+
+</div>
+
+<div class="resultValue">
+
+${nisabValue.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+✅ حالة النصاب
+
+</div>
+
+<div class="resultValue">
+
+${reachedNisab
+?
+"بلغ النصاب"
+:
+"لم يبلغ النصاب"}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💸 زكاة الذهب
+
+</div>
+
+<div class="resultValue">
+
+${zakatAmount.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
 `;
 
 localStorage.setItem(
@@ -411,9 +1176,163 @@ localStorage.setItem(
 result.innerHTML
 );
 
+// إظهار الرسم
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"block";
+
+// الرسم العمودي
+
+const chartCtx =
+document.getElementById(
+"goldChart"
+);
+
+if(
+window.goldChartInstance
+){
+
+window.goldChartInstance
+.destroy();
+
+}
+
+window.goldChartInstance =
+new Chart(chartCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"تكلفة الشراء",
+"القيمة الحالية",
+"الربح أو الخسارة"
+
+],
+
+datasets:[{
+
+data:[
+
+totalCost,
+currentValue,
+Math.abs(netProfit)
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#b8860b",
+netProfit >= 0
+?
+"#2e7d32"
+:
+"#c62828"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+
+y:{
+beginAtZero:true
+}
+
+}
+
+}
+
+});
+
+// الرسم الدائري
+
+const pieCtx =
+document.getElementById(
+"goldPieChart"
+);
+
+if(
+window.goldPieChartInstance
+){
+
+window.goldPieChartInstance
+.destroy();
+
+}
+
+window.goldPieChartInstance =
+new Chart(pieCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"قيمة الذهب",
+"المصنعية",
+"الضريبة"
+
+],
+
+datasets:[{
+
+data:[
+
+baseCost,
+makingCost,
+vatAmount
+
+],
+
+backgroundColor:[
+
+"#b8860b",
+"#607d8b",
+"#ef6c00"
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+showNotification(
+"✅ تم حساب الذهب بنجاح"
+);
+
 }
 
 </script>
 
 </body>
+
 </html>
+
+</div>
