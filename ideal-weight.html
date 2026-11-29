@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة الوزن المثالي</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+z-index:999;
+}
+
+.box{
+max-width:900px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#00897b;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#00897b;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+button:hover{
+opacity:.95;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+.infoBox{
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+color:#856404;
+border:1px solid #ffeeba;
+border-radius:12px;
+line-height:1.8;
+font-size:14px;
+}
+
+.childCalculatorBtn{
+display:block;
+text-align:center;
+padding:14px;
+margin-top:10px;
+background:#7b1fa2;
+color:white;
+text-decoration:none;
+border-radius:12px;
+font-weight:bold;
+}
+
+.childCalculatorBtn:hover{
+background:#6a1b9a;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e0f2f1;
+border-radius:12px;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#00897b;
+margin-top:8px;
+}
+
+.healthScale{
+position:relative;
+height:34px;
+border-radius:20px;
+overflow:hidden;
+display:flex;
+margin-top:15px;
+}
+
+.bmiUnder{
+flex:18.5;
+background:#1976d2;
+}
+
+.bmiNormal{
+flex:6.4;
+background:#2e7d32;
+}
+
+.bmiOver{
+flex:5;
+background:#f9a825;
+}
+
+.bmiObese{
+flex:10;
+background:#c62828;
+}
+
+.scaleMarker{
+position:absolute;
+top:-5px;
+width:22px;
+height:42px;
+background:#212121;
+border:2px solid #fff;
+border-radius:6px;
+transform:translateX(-50%);
+z-index:10;
+box-shadow:0 2px 10px rgba(0,0,0,.35);
+}
+
+.scaleLabels{
+display:flex;
+justify-content:space-between;
+font-size:12px;
+margin-top:6px;
+font-weight:bold;
+}
+
+.scaleValue{
+text-align:center;
+font-weight:bold;
+margin-top:8px;
+}
+
+.bmiLegend{
+margin-top:8px;
+text-align:center;
+font-size:12px;
+color:#555;
+line-height:1.8;
+}
+
+.chartCard{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#weightChart{
+max-height:400px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+width:auto;
+padding:0;
+margin:0;
+cursor:pointer;
+}
+
+@media (prefers-color-scheme: dark){
+
+.healthScale{
+border:1px solid #444;
+}
+
+.scaleMarker{
+background:#ffffff;
+border:2px solid #000;
+}
+
+.bmiLegend{
+color:#ddd;
+}
+
+}
+
+@media(max-width:768px){
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+.healthScale{
+height:28px;
+}
+
+.scaleMarker{
+width:18px;
+height:34px;
+}
+
+.scaleLabels{
+font-size:10px;
+}
+
+.scaleValue{
+font-size:12px;
+}
+
+.bmiLegend{
+font-size:10px;
+}
+
+.infoBox{
+font-size:12px;
+padding:10px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>⚖️ حاسبة الوزن المثالي</h2>
+
+<label>نوع الحاسبة</label>
+
+<select id="calculatorType">
+
+<option value="adult">
+البالغون
+</option>
+
+<option value="child">
+الأطفال والمراهقون
+</option>
+
+</select>
+
+<div class="infoBox">
+
+⚠️ للأطفال والمراهقين يختلف تفسير مؤشر BMI حسب العمر والجنس.
+
+للحصول على تقييم أدق استخدم حاسبة الأطفال المخصصة.
+
+</div>
+
+<a
+href="bmi-children.html"
+class="childCalculatorBtn">
+
+👶 الانتقال إلى حاسبة الأطفال
+
+</a>
+
+<label>العمر</label>
+
+<input
+type="number"
+id="age"
+min="2"
+max="120">
+
+<label>الجنس</label>
+
+<select id="gender">
+
+<option value="male">
+ذكر
+</option>
+
+<option value="female">
+أنثى
+</option>
+
+</select>
+
+<label>الطول (سم)</label>
+
+<input
+type="number"
+id="height">
+
+<label>الوزن الحالي (اختياري)</label>
+
+<input
+type="number"
+id="currentWeight">
+
+<label>معادلة الحساب</label>
+
+<select id="formula">
+
+<option value="average">
+متوسط جميع المعادلات
+</option>
+
+<option value="devine">
+Devine
+</option>
+
+<option value="robinson">
+Robinson
+</option>
+
+<option value="miller">
+Miller
+</option>
+
+<option value="hamwi">
+Hamwi
+</option>
+
+</select>
+
+<button onclick="calculateIdealWeight()">
+احسب الوزن المثالي
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إخفاء / إظهار الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+onclick="resetFields()">
+
+🔄 مسح المدخلات
+
+</button>
+
+<button
+type="button"
+onclick="clearResults()">
+
+🧹 مسح النتائج
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas id="weightChart"></canvas>
+
+</div>
+
+<div class="chartCard">
+
+<h3>
+📚 حدود مؤشر BMI
+</h3>
+
+<div class="bmiLegend">
+
+نحافة: أقل من 18.5
+
+<br>
+
+وزن طبيعي: من 18.5 إلى 24.9
+
+<br>
+
+زيادة وزن: من 25 إلى 29.9
+
+<br>
+
+سمنة: 30 فأكثر
+
+</div>
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+const age=
+localStorage.getItem(
+"ideal_age"
+);
+
+const gender=
+localStorage.getItem(
+"ideal_gender"
+);
+
+const height=
+localStorage.getItem(
+"ideal_height"
+);
+
+const currentWeight=
+localStorage.getItem(
+"ideal_currentWeight"
+);
+
+const formula=
+localStorage.getItem(
+"ideal_formula"
+);
+
+const calculatorType=
+localStorage.getItem(
+"ideal_calculatorType"
+);
+
+const savedResult=
+localStorage.getItem(
+"ideal_result"
+);
+
+if(age)
+document.getElementById(
+"age"
+).value=age;
+
+if(gender)
+document.getElementById(
+"gender"
+).value=gender;
+
+if(height)
+document.getElementById(
+"height"
+).value=height;
+
+if(currentWeight)
+document.getElementById(
+"currentWeight"
+).value=currentWeight;
+
+if(formula)
+document.getElementById(
+"formula"
+).value=formula;
+
+if(calculatorType)
+document.getElementById(
+"calculatorType"
+).value=calculatorType;
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display="block";
+
+document.getElementById(
+"result"
+).innerHTML=savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display="none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"age"
+).value="";
+
+document.getElementById(
+"height"
+).value="";
+
+document.getElementById(
+"currentWeight"
+).value="";
+
+document.getElementById(
+"gender"
+).value="male";
+
+document.getElementById(
+"formula"
+).value="average";
+
+document.getElementById(
+"calculatorType"
+).value="adult";
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+localStorage.removeItem(
+"ideal_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function toggleChart(){
+
+const chartContainer=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+chartContainer.style.display==="none"
+){
+
+chartContainer.style.display=
+"block";
+
+}
+else{
+
+chartContainer.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+const canvas=
+document.getElementById(
+"weightChart"
+);
+
+const link=
+document.createElement("a");
+
+link.download=
+"ideal-weight-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function clearSaved(){
+
+const confirmDelete=
+confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+);
+
+if(!confirmDelete){
+return;
+}
+
+localStorage.removeItem(
+"ideal_age"
+);
+
+localStorage.removeItem(
+"ideal_gender"
+);
+
+localStorage.removeItem(
+"ideal_height"
+);
+
+localStorage.removeItem(
+"ideal_currentWeight"
+);
+
+localStorage.removeItem(
+"ideal_formula"
+);
+
+localStorage.removeItem(
+"ideal_calculatorType"
+);
+
+localStorage.removeItem(
+"ideal_result"
+);
+
+resetFields();
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateIdealWeight(){
+
+const age=
+parseFloat(
+document.getElementById(
+"age"
+).value
+);
+
+const gender=
+document.getElementById(
+"gender"
+).value;
+
+const height=
+parseFloat(
+document.getElementById(
+"height"
+).value
+);
+
+const currentWeight=
+parseFloat(
+document.getElementById(
+"currentWeight"
+).value
+);
+
+const formula=
+document.getElementById(
+"formula"
+).value;
+
+const calculatorType=
+document.getElementById(
+"calculatorType"
+).value;
+
+if(
+isNaN(age)||
+isNaN(height)
+){
+
+showNotification(
+"⚠️ أدخل العمر والطول"
+);
+
+return;
+
+}
+
+if(
+age < 2 ||
+age > 120
+){
+
+showNotification(
+"⚠️ العمر غير صحيح"
+);
+
+return;
+
+}
+
+if(
+height < 50 ||
+height > 250
+){
+
+showNotification(
+"⚠️ الطول غير صحيح"
+);
+
+return;
+
+}
+
+if(
+!isNaN(currentWeight) &&
+(
+currentWeight < 10 ||
+currentWeight > 400
+)
+){
+
+showNotification(
+"⚠️ الوزن الحالي غير صحيح"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"ideal_age",
+age
+);
+
+localStorage.setItem(
+"ideal_gender",
+gender
+);
+
+localStorage.setItem(
+"ideal_height",
+height
+);
+
+localStorage.setItem(
+"ideal_currentWeight",
+isNaN(currentWeight)
+? ""
+: currentWeight
+);
+
+localStorage.setItem(
+"ideal_formula",
+formula
+);
+
+localStorage.setItem(
+"ideal_calculatorType",
+calculatorType
+);
+  // حساب الوزن المثالي
+
+const heightInInches =
+height / 2.54;
+
+let devine;
+let robinson;
+let miller;
+let hamwi;
+
+if(gender==="male"){
+
+devine =
+50 + (2.3 * (heightInInches - 60));
+
+robinson =
+52 + (1.9 * (heightInInches - 60));
+
+miller =
+56.2 + (1.41 * (heightInInches - 60));
+
+hamwi =
+48 + (2.7 * (heightInInches - 60));
+
+}else{
+
+devine =
+45.5 + (2.3 * (heightInInches - 60));
+
+robinson =
+49 + (1.7 * (heightInInches - 60));
+
+miller =
+53.1 + (1.36 * (heightInInches - 60));
+
+hamwi =
+45.5 + (2.2 * (heightInInches - 60));
+
+}
+
+let idealWeight;
+
+switch(formula){
+
+case "devine":
+idealWeight = devine;
+break;
+
+case "robinson":
+idealWeight = robinson;
+break;
+
+case "miller":
+idealWeight = miller;
+break;
+
+case "hamwi":
+idealWeight = hamwi;
+break;
+
+default:
+
+idealWeight =
+
+(
+devine +
+robinson +
+miller +
+hamwi
+) / 4;
+
+}
+
+// النطاق الصحي بناءً على BMI
+
+const minHealthy =
+
+18.5 *
+Math.pow(
+height/100,
+2
+);
+
+const maxHealthy =
+
+24.9 *
+Math.pow(
+height/100,
+2
+);
+
+// النتائج الإضافية
+
+let weightDifference = "";
+let weightStatus = "";
+let bmiValue = "";
+let bmiLabel = "";
+let healthNote = "";
+
+if(!isNaN(currentWeight)){
+
+weightDifference =
+currentWeight -
+idealWeight;
+
+bmiValue =
+
+currentWeight /
+
+Math.pow(
+height/100,
+2
+);
+
+if(bmiValue < 18.5){
+
+bmiLabel="نحافة";
+
+healthNote=
+"قد يشير هذا إلى نقص وزن. استشر مختصاً إذا كان فقدان الوزن غير مقصود.";
+
+}
+else if(bmiValue < 25){
+
+bmiLabel="طبيعي";
+
+healthNote=
+"الوزن ضمن النطاق الصحي وفق مؤشر BMI.";
+
+}
+else if(bmiValue < 30){
+
+bmiLabel="وزن زائد";
+
+healthNote=
+"قد يساعد تحسين التغذية والنشاط البدني على تقليل المخاطر الصحية.";
+
+}
+else{
+
+bmiLabel="سمنة";
+
+healthNote=
+"يوصى بمراجعة مختص صحي لوضع خطة مناسبة لإدارة الوزن.";
+
+}
+
+if(currentWeight < minHealthy){
+
+weightStatus="أقل من النطاق الصحي";
+
+}
+else if(currentWeight <= maxHealthy){
+
+weightStatus="ضمن النطاق الصحي";
+
+}
+else{
+
+weightStatus="أعلى من النطاق الصحي";
+
+}
+
+}
+
+// تنبيه الأطفال فقط
+
+let childWarning="";
+
+if(age < 18){
+
+childWarning = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+⚠️ تنبيه للأطفال والمراهقين
+
+</div>
+
+<div>
+
+تفسير BMI للأطفال يعتمد على العمر والجنس والنسب المئوية المرجعية.
+النتيجة المعروضة هنا تقديرية فقط.
+
+</div>
+
+</div>
+
+`;
+
+}
+
+// حساب موضع المؤشر
+
+let markerPosition = 50;
+
+if(!isNaN(currentWeight)){
+
+const bmi = bmiValue;
+
+if(bmi <= 18.5){
+
+markerPosition =
+(bmi / 18.5) * 25;
+
+}
+else if(bmi <= 25){
+
+markerPosition =
+25 +
+(
+(bmi - 18.5)
+/
+6.5
+) * 25;
+
+}
+else if(bmi <= 30){
+
+markerPosition =
+50 +
+(
+(bmi - 25)
+/
+5
+) * 25;
+
+}
+else{
+
+markerPosition =
+75 +
+Math.min(
+(
+bmi - 30
+)
+/
+10
+* 25,
+25
+);
+
+}
+
+}
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+${childWarning}
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+⚖️ الوزن المثالي
+
+</div>
+
+<div class="resultValue">
+
+${idealWeight.toFixed(1)} كجم
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+✅ أقل وزن صحي
+
+</div>
+
+<div class="resultValue">
+
+${minHealthy.toFixed(1)} كجم
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+✅ أعلى وزن صحي
+
+</div>
+
+<div class="resultValue">
+
+${maxHealthy.toFixed(1)} كجم
+
+</div>
+
+</div>
+
+${!isNaN(currentWeight) ? `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📉 الفرق عن الوزن المثالي
+
+</div>
+
+<div class="resultValue">
+
+${weightDifference.toFixed(1)} كجم
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🎯 حالة الوزن
+
+</div>
+
+<div class="resultValue">
+
+${weightStatus}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 مؤشر BMI
+
+</div>
+
+<div class="resultValue">
+
+${bmiValue.toFixed(1)}
+
+</div>
+
+<div class="scaleValue">
+
+${bmiLabel}
+
+</div>
+
+<div class="healthScale">
+
+<div class="bmiUnder"></div>
+
+<div class="bmiNormal"></div>
+
+<div class="bmiOver"></div>
+
+<div class="bmiObese"></div>
+
+<div
+class="scaleMarker"
+style="left:${markerPosition}%;">
+</div>
+
+</div>
+
+<div class="scaleLabels">
+
+<span>نحافة</span>
+<span>طبيعي</span>
+<span>زائد</span>
+<span>سمنة</span>
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🩺 ملاحظة صحية
+
+</div>
+
+<div>
+
+${healthNote}
+
+<br><br>
+
+مؤشر BMI أداة تقديرية ولا يأخذ نسبة العضلات أو توزيع الدهون بعين الاعتبار.
+
+</div>
+
+</div>
+
+` : ""}
+
+`;
+
+// حفظ النتائج
+
+localStorage.setItem(
+"ideal_result",
+result.innerHTML
+);
+
+// الرسم البياني
+
+const ctx =
+document.getElementById(
+"weightChart"
+);
+
+if(
+window.weightChartInstance
+){
+
+window.weightChartInstance.destroy();
+
+}
+
+window.weightChartInstance =
+new Chart(ctx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"أقل وزن صحي",
+"الوزن المثالي",
+"أعلى وزن صحي",
+"وزنك الحالي"
+
+],
+
+datasets:[{
+
+label:"كجم",
+
+data:[
+
+minHealthy,
+idealWeight,
+maxHealthy,
+
+isNaN(currentWeight)
+? null
+: currentWeight
+
+],
+
+backgroundColor:[
+
+"#1976d2",
+"#2e7d32",
+"#f9a825",
+"#c62828"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+}
+
+}
+
+});
+
+showNotification(
+"✅ تم حساب الوزن المثالي بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
