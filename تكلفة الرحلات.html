@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة تكلفة الرحلات</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:750px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#1565c0;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e3f2fd;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>🛣️ حاسبة تكلفة الرحلات</h2>
+
+<label>مسافة الرحلة (كم)</label>
+<input type="number" id="distance">
+
+<label>نوع الرحلة</label>
+<select id="tripType">
+
+<option value="oneway">
+ذهاب فقط
+</option>
+
+<option value="roundtrip">
+ذهاب وإياب
+</option>
+
+</select>
+
+<label>عدد المسافرين</label>
+<input type="number" id="people" value="1">
+
+<label>معدل استهلاك السيارة (كم/لتر)</label>
+<input type="number" id="efficiency">
+
+<label>سعر الوقود (ريال/لتر)</label>
+<input type="number" id="fuelPrice">
+
+<label>رسوم الطرق أو التول (ريال)</label>
+<input type="number" id="tolls" value="0">
+
+<label>تكاليف إضافية (ريال)</label>
+<input type="number" id="extra" value="0">
+
+<button onclick="calculateTrip()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+
+</div>
+<script>
+
+window.onload=function(){
+
+const distance=
+localStorage.getItem("trip_distance");
+
+const tripType=
+localStorage.getItem("trip_type");
+
+const people=
+localStorage.getItem("trip_people");
+
+const efficiency=
+localStorage.getItem("trip_efficiency");
+
+const fuelPrice=
+localStorage.getItem("trip_fuelPrice");
+
+const tolls=
+localStorage.getItem("trip_tolls");
+
+const extra=
+localStorage.getItem("trip_extra");
+
+const savedResult=
+localStorage.getItem("trip_result");
+
+if(distance)
+document.getElementById("distance").value=
+distance;
+
+if(tripType)
+document.getElementById("tripType").value=
+tripType;
+
+if(people)
+document.getElementById("people").value=
+people;
+
+if(efficiency)
+document.getElementById("efficiency").value=
+efficiency;
+
+if(fuelPrice)
+document.getElementById("fuelPrice").value=
+fuelPrice;
+
+if(tolls)
+document.getElementById("tolls").value=
+tolls;
+
+if(extra)
+document.getElementById("extra").value=
+extra;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function clearSaved(){
+
+localStorage.removeItem("trip_distance");
+localStorage.removeItem("trip_type");
+localStorage.removeItem("trip_people");
+localStorage.removeItem("trip_efficiency");
+localStorage.removeItem("trip_fuelPrice");
+localStorage.removeItem("trip_tolls");
+localStorage.removeItem("trip_extra");
+localStorage.removeItem("trip_result");
+
+document.getElementById("distance").value="";
+document.getElementById("people").value="1";
+document.getElementById("efficiency").value="";
+document.getElementById("fuelPrice").value="";
+document.getElementById("tolls").value="0";
+document.getElementById("extra").value="0";
+document.getElementById("tripType").value="oneway";
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+alert("تم حذف البيانات المحفوظة");
+
+}
+
+function calculateTrip(){
+
+const distance=
+parseFloat(
+document.getElementById("distance").value
+);
+
+const tripType=
+document.getElementById("tripType").value;
+
+const people=
+parseFloat(
+document.getElementById("people").value
+);
+
+const efficiency=
+parseFloat(
+document.getElementById("efficiency").value
+);
+
+const fuelPrice=
+parseFloat(
+document.getElementById("fuelPrice").value
+);
+
+const tolls=
+parseFloat(
+document.getElementById("tolls").value
+) || 0;
+
+const extra=
+parseFloat(
+document.getElementById("extra").value
+) || 0;
+
+if(
+isNaN(distance)||
+isNaN(people)||
+isNaN(efficiency)||
+isNaN(fuelPrice)
+){
+alert("أدخل جميع البيانات المطلوبة");
+return;
+}
+
+if(
+distance<=0||
+people<=0||
+efficiency<=0||
+fuelPrice<=0
+){
+alert("القيم يجب أن تكون أكبر من صفر");
+return;
+}
+
+if(!Number.isInteger(people)){
+alert("عدد المسافرين يجب أن يكون رقماً صحيحاً");
+return;
+}
+
+if(people > 100){
+alert("عدد المسافرين كبير بشكل غير منطقي");
+return;
+}
+
+localStorage.setItem("trip_distance",distance);
+localStorage.setItem("trip_type",tripType);
+localStorage.setItem("trip_people",people);
+localStorage.setItem("trip_efficiency",efficiency);
+localStorage.setItem("trip_fuelPrice",fuelPrice);
+localStorage.setItem("trip_tolls",tolls);
+localStorage.setItem("trip_extra",extra);
+  let actualDistance = distance;
+
+// إذا كانت الرحلة ذهاب وإياب
+if(tripType === "roundtrip"){
+actualDistance = distance * 2;
+}
+
+// حساب كمية الوقود المطلوبة
+const litersUsed =
+actualDistance / efficiency;
+
+// تكلفة الوقود
+const fuelCost =
+litersUsed * fuelPrice;
+
+// إجمالي تكلفة الرحلة
+const totalCost =
+fuelCost + tolls + extra;
+
+// تكلفة الكيلومتر
+const costPerKm =
+totalCost / actualDistance;
+
+// تكلفة كل مسافر
+const costPerPassenger =
+totalCost / people;
+
+// عرض النتائج
+const result =
+document.getElementById("result");
+
+result.style.display = "block";
+
+result.innerHTML = `
+
+🛣️ نوع الرحلة
+
+<br><br>
+
+${tripType === "roundtrip"
+? "ذهاب وإياب"
+: "ذهاب فقط"}
+
+<br><br>
+
+📏 المسافة الفعلية
+
+<br><br>
+
+${actualDistance.toFixed(2)} كم
+
+<br><br>
+
+🧍 عدد المسافرين
+
+<br><br>
+
+${people}
+
+<br><br>
+
+⛽ استهلاك الوقود
+
+<br><br>
+
+${litersUsed.toFixed(2)} لتر
+
+<br><br>
+
+💰 تكلفة الوقود
+
+<br><br>
+
+${fuelCost.toFixed(2)} ريال
+
+<br><br>
+
+🛣️ رسوم الطرق
+
+<br><br>
+
+${tolls.toFixed(2)} ريال
+
+<br><br>
+
+➕ المصاريف الإضافية
+
+<br><br>
+
+${extra.toFixed(2)} ريال
+
+<br><br>
+
+💵 إجمالي تكلفة الرحلة
+
+<br><br>
+
+${totalCost.toFixed(2)} ريال
+
+<br><br>
+
+📊 تكلفة الكيلومتر الواحد
+
+<br><br>
+
+${costPerKm.toFixed(3)} ريال
+
+<br><br>
+
+👥 تكلفة كل مسافر
+
+<br><br>
+
+${costPerPassenger.toFixed(2)} ريال
+
+`;
+
+// حفظ النتائج
+localStorage.setItem(
+"trip_result",
+result.innerHTML
+);
+
+}
+
+</script>
+
+</body>
+</html>
