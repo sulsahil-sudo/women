@@ -30,7 +30,7 @@ font-weight:bold;
 }
 
 .box{
-max-width:550px;
+max-width:600px;
 margin:70px auto;
 background:white;
 padding:20px;
@@ -76,9 +76,28 @@ margin-top:20px;
 padding:15px;
 background:#fff3e0;
 border-radius:12px;
-text-align:center;
 line-height:2;
 font-weight:bold;
+text-align:center;
+overflow-x:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+background:white;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+th{
+background:#ef6c00;
+color:white;
 }
 </style>
 </head>
@@ -98,7 +117,7 @@ font-weight:bold;
 <input type="number" id="down">
 
 <label>نسبة الفائدة السنوية (%)</label>
-<input type="number" id="rate" step="0.01" value="0">
+<input type="number" id="rate" value="0" step="0.01">
 
 <label>مدة التمويل (سنة)</label>
 <input type="number" id="years">
@@ -114,76 +133,89 @@ font-weight:bold;
 <script>
 function calcCar(){
 
-const price =
-parseFloat(document.getElementById('price').value);
+const price=parseFloat(document.getElementById('price').value);
+const down=parseFloat(document.getElementById('down').value)||0;
+const rate=parseFloat(document.getElementById('rate').value);
+const years=parseFloat(document.getElementById('years').value);
 
-const down =
-parseFloat(document.getElementById('down').value) || 0;
-
-const rate =
-parseFloat(document.getElementById('rate').value);
-
-const years =
-parseFloat(document.getElementById('years').value);
-
-if(isNaN(price) || isNaN(rate) || isNaN(years)){
+if(isNaN(price)||isNaN(rate)||isNaN(years)){
 alert('أدخل جميع البيانات');
 return;
 }
 
-if(price <= 0){
+if(price<=0){
 alert('سعر السيارة يجب أن يكون أكبر من صفر');
 return;
 }
 
-if(years <= 0){
-alert('مدة التمويل يجب أن تكون أكبر من صفر');
-return;
-}
-
-if(rate < 0){
-alert('نسبة الفائدة لا يمكن أن تكون سالبة');
-return;
-}
-
-if(down < 0){
+if(down<0){
 alert('الدفعة الأولى لا يمكن أن تكون سالبة');
 return;
 }
 
-if(down >= price){
+if(down>=price){
 alert('الدفعة الأولى يجب أن تكون أقل من سعر السيارة');
 return;
 }
 
-const finance = price - down;
+if(rate<0){
+alert('الفائدة لا يمكن أن تكون سالبة');
+return;
+}
 
-const months = years * 12;
+if(years<=0){
+alert('مدة التمويل غير صحيحة');
+return;
+}
+
+const finance=price-down;
+const months=years*12;
 
 let monthly;
 let total;
 let interest;
 
-if(rate === 0){
+if(rate===0){
 
-monthly = finance / months;
-total = finance;
-interest = 0;
+monthly=finance/months;
+total=finance;
+interest=0;
 
 }else{
 
-const monthlyRate = (rate / 100) / 12;
+const monthlyRate=(rate/100)/12;
 
-monthly =
-(finance * monthlyRate) /
-(1 - Math.pow(1 + monthlyRate, -months));
+monthly=
+(finance*monthlyRate)/
+(1-Math.pow(1+monthlyRate,-months));
 
-total = monthly * months;
-interest = total - finance;
+total=monthly*months;
+interest=total-finance;
 }
 
-const result =
-document.getElementById('result');
+let schedule=`
+<table>
+<tr>
+<th>الشهر</th>
+<th>القسط</th>
+</tr>
+`;
+
+const rows=Math.min(months,12);
+
+for(let i=1;i<=rows;i++){
+
+schedule+=`
+<tr>
+<td>${i}</td>
+<td>${monthly.toFixed(2)} ريال</td>
+</tr>
+`;
+}
+
+schedule+=`</table>`;
+
+const result=document.getElementById('result');
 
 result.style.display='block';
 
@@ -217,6 +249,12 @@ ${interest.toFixed(2)} ريال
 <br><br>
 
 ${total.toFixed(2)} ريال
+
+<br><br>
+
+📋 أول 12 قسطاً
+
+${schedule}
 `;
 }
 </script>
