@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة الزكاة</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+margin:0;
+padding:20px;
+background:#eef8ff;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e53935;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+z-index:999;
+}
+
+.box{
+max-width:950px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#0d6e4f;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+color:white;
+background:#0d6e4f;
+}
+
+button:hover{
+opacity:.95;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.pdfBtn{
+background:#ef6c00;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+.infoBox{
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+border:1px solid #ffeeba;
+border-radius:12px;
+color:#856404;
+line-height:1.8;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+border-radius:12px;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#0d6e4f;
+margin-top:8px;
+}
+
+#chartContainer{
+display:none;
+}
+
+.chartCard{
+padding:15px;
+margin-top:15px;
+background:white;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#zakatChart,
+#zakatPieChart{
+max-height:420px;
+margin-top:20px;
+}
+
+.nisabScale{
+position:relative;
+display:flex;
+height:32px;
+overflow:hidden;
+border-radius:18px;
+margin-top:15px;
+}
+
+.scaleBelow{
+flex:50;
+background:#c62828;
+}
+
+.scaleAbove{
+flex:50;
+background:#2e7d32;
+}
+
+.scaleMarker{
+position:absolute;
+top:-4px;
+width:20px;
+height:38px;
+background:#212121;
+border:2px solid white;
+border-radius:5px;
+transform:translateX(-50%);
+}
+
+.scaleLabels{
+display:flex;
+justify-content:space-between;
+font-size:11px;
+font-weight:bold;
+margin-top:6px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+padding:0;
+margin:0;
+}
+
+@media(prefers-color-scheme:dark){
+
+body{
+background:#121212;
+}
+
+.box,
+.chartCard,
+.resultCard{
+background:#202124;
+color:#eee;
+}
+
+.resultTitle{
+color:#ccc;
+}
+
+.scaleMarker{
+background:#ffffff;
+border:2px solid #000;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+padding:10px;
+}
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+.scaleLabels{
+font-size:9px;
+}
+
+#zakatChart,
+#zakatPieChart{
+max-height:280px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>
+🕌 حاسبة الزكاة
+</h2>
+
+<div class="infoBox">
+
+تحسب هذه الحاسبة الزكاة بنسبة 2.5%
+بعد احتساب النصاب وصافي الأموال الخاضعة للزكاة.
+
+</div>
+
+<label>
+النقد والرصيد البنكي
+</label>
+
+<input
+type="number"
+id="cash">
+
+<label>
+قيمة الذهب
+</label>
+
+<input
+type="number"
+id="goldValue">
+
+<label>
+قيمة الفضة
+</label>
+
+<input
+type="number"
+id="silverValue">
+
+<label>
+الأسهم والصناديق الاستثمارية
+</label>
+
+<input
+type="number"
+id="stocks">
+
+<label>
+العملات الرقمية
+</label>
+
+<input
+type="number"
+id="crypto">
+
+<label>
+الديون المستحقة لك
+</label>
+
+<input
+type="number"
+id="receivables">
+
+<label>
+الديون المستحقة عليك
+</label>
+
+<input
+type="number"
+id="payables">
+
+<label>
+طريقة حساب النصاب
+</label>
+
+<select id="nisabMethod">
+
+<option value="gold">
+الذهب
+</option>
+
+<option value="silver">
+الفضة
+</option>
+
+</select>
+
+<label>
+سعر جرام الذهب (24)
+</label>
+
+<input
+type="number"
+id="goldPrice"
+value="420">
+
+<label>
+سعر جرام الفضة
+</label>
+
+<input
+type="number"
+id="silverPrice"
+value="4.5">
+
+<button onclick="calculateZakat()">
+
+🕌 احسب الزكاة
+
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إظهار / إخفاء الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+class="pdfBtn"
+onclick="exportPDF()">
+
+📄 تصدير PDF
+
+</button>
+
+<button
+type="button"
+onclick="resetFields()">
+
+🔄 مسح المدخلات
+
+</button>
+
+<button
+type="button"
+onclick="clearResults()">
+
+🧹 مسح النتائج
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas
+id="zakatChart">
+</canvas>
+
+<canvas
+id="zakatPieChart">
+</canvas>
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+const fields=[
+
+"cash",
+"goldValue",
+"silverValue",
+"stocks",
+"crypto",
+"receivables",
+"payables",
+"goldPrice",
+"silverPrice"
+
+];
+
+fields.forEach(function(field){
+
+const value=
+localStorage.getItem(
+"zakat_" + field
+);
+
+if(value!==null){
+
+document.getElementById(
+field
+).value=value;
+
+}
+
+});
+
+const nisabMethod=
+localStorage.getItem(
+"zakat_nisabMethod"
+);
+
+if(nisabMethod){
+
+document.getElementById(
+"nisabMethod"
+).value=
+nisabMethod;
+
+}
+
+const savedResult=
+localStorage.getItem(
+"zakat_result"
+);
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display=
+"block";
+
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display=
+"none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"cash"
+).value="";
+
+document.getElementById(
+"goldValue"
+).value="";
+
+document.getElementById(
+"silverValue"
+).value="";
+
+document.getElementById(
+"stocks"
+).value="";
+
+document.getElementById(
+"crypto"
+).value="";
+
+document.getElementById(
+"receivables"
+).value="";
+
+document.getElementById(
+"payables"
+).value="";
+
+document.getElementById(
+"nisabMethod"
+).value="gold";
+
+document.getElementById(
+"goldPrice"
+).value="420";
+
+document.getElementById(
+"silverPrice"
+).value="4.5";
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display=
+"none";
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"none";
+
+localStorage.removeItem(
+"zakat_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function toggleChart(){
+
+const container=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+container.style.display==="none"
+){
+
+container.style.display=
+"block";
+
+}else{
+
+container.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+if(
+!window.zakatChartInstance
+){
+
+showNotification(
+"⚠️ احسب الزكاة أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+document.getElementById(
+"zakatChart"
+);
+
+const link=
+document.createElement(
+"a"
+);
+
+link.download=
+"zakat-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function exportPDF(){
+
+const result=
+document.getElementById(
+"result"
+);
+
+if(
+result.innerText.trim()===""
+){
+
+showNotification(
+"⚠️ لا توجد نتائج للتصدير"
+);
+
+return;
+
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf=
+new jsPDF();
+
+pdf.setFontSize(
+16
+);
+
+pdf.text(
+"Zakat Report",
+20,
+20
+);
+
+const lines=
+pdf.splitTextToSize(
+result.innerText,
+170
+);
+
+pdf.text(
+lines,
+20,
+40
+);
+
+pdf.save(
+"zakat-report.pdf"
+);
+
+showNotification(
+"✅ تم إنشاء ملف PDF"
+);
+
+}
+
+function clearSaved(){
+
+if(
+!confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+)
+){
+return;
+}
+
+const keys=[
+
+"cash",
+"goldValue",
+"silverValue",
+"stocks",
+"crypto",
+"receivables",
+"payables",
+"goldPrice",
+"silverPrice",
+"nisabMethod"
+
+];
+
+keys.forEach(function(key){
+
+localStorage.removeItem(
+"zakat_" + key
+);
+
+});
+
+localStorage.removeItem(
+"zakat_result"
+);
+
+resetFields();
+
+clearResults();
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateZakat(){
+
+const cash=
+parseFloat(
+document.getElementById(
+"cash"
+).value
+) || 0;
+
+const goldValue=
+parseFloat(
+document.getElementById(
+"goldValue"
+).value
+) || 0;
+
+const silverValue=
+parseFloat(
+document.getElementById(
+"silverValue"
+).value
+) || 0;
+
+const stocks=
+parseFloat(
+document.getElementById(
+"stocks"
+).value
+) || 0;
+
+const crypto=
+parseFloat(
+document.getElementById(
+"crypto"
+).value
+) || 0;
+
+const receivables=
+parseFloat(
+document.getElementById(
+"receivables"
+).value
+) || 0;
+
+const payables=
+parseFloat(
+document.getElementById(
+"payables"
+).value
+) || 0;
+
+const goldPrice=
+parseFloat(
+document.getElementById(
+"goldPrice"
+).value
+);
+
+const silverPrice=
+parseFloat(
+document.getElementById(
+"silverPrice"
+).value
+);
+
+const nisabMethod=
+document.getElementById(
+"nisabMethod"
+).value;
+
+if(
+isNaN(goldPrice)||
+isNaN(silverPrice)
+){
+
+showNotification(
+"⚠️ أدخل أسعار الذهب والفضة"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"zakat_cash",
+cash
+);
+
+localStorage.setItem(
+"zakat_goldValue",
+goldValue
+);
+
+localStorage.setItem(
+"zakat_silverValue",
+silverValue
+);
+
+localStorage.setItem(
+"zakat_stocks",
+stocks
+);
+
+localStorage.setItem(
+"zakat_crypto",
+crypto
+);
+
+localStorage.setItem(
+"zakat_receivables",
+receivables
+);
+
+localStorage.setItem(
+"zakat_payables",
+payables
+);
+
+localStorage.setItem(
+"zakat_goldPrice",
+goldPrice
+);
+
+localStorage.setItem(
+"zakat_silverPrice",
+silverPrice
+);
+
+localStorage.setItem(
+"zakat_nisabMethod",
+nisabMethod
+);
+  
+// حساب إجمالي الأموال
+
+const totalAssets =
+
+cash +
+goldValue +
+silverValue +
+stocks +
+crypto +
+receivables;
+
+// صافي الأموال
+
+const netAssets =
+
+totalAssets -
+payables;
+
+// النصاب
+
+let nisabValue = 0;
+
+if(
+nisabMethod==="gold"
+){
+
+nisabValue =
+85 * goldPrice;
+
+}else{
+
+nisabValue =
+595 * silverPrice;
+
+}
+
+// حالة النصاب
+
+const reachedNisab =
+
+netAssets >= nisabValue;
+
+// الزكاة
+
+const zakatAmount =
+
+reachedNisab
+?
+(netAssets * 0.025)
+:
+0;
+
+// نسبة التغطية
+
+const nisabRatio =
+
+Math.min(
+(netAssets / nisabValue) * 100,
+100
+);
+
+const markerPosition =
+nisabRatio;
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💰 إجمالي الأموال
+
+</div>
+
+<div class="resultValue">
+
+${totalAssets.toLocaleString()}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 صافي المال الخاضع للزكاة
+
+</div>
+
+<div class="resultValue">
+
+${netAssets.toLocaleString()}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🕌 قيمة النصاب
+
+</div>
+
+<div class="resultValue">
+
+${nisabValue.toLocaleString()}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+✅ حالة النصاب
+
+</div>
+
+<div class="resultValue">
+
+${reachedNisab
+?
+"بلغ النصاب"
+:
+"لم يبلغ النصاب"}
+
+</div>
+
+<div class="nisabScale">
+
+<div class="scaleBelow"></div>
+
+<div class="scaleAbove"></div>
+
+<div
+class="scaleMarker"
+style="left:${markerPosition}%">
+</div>
+
+</div>
+
+<div class="scaleLabels">
+
+<span>
+أقل من النصاب
+</span>
+
+<span>
+بلغ النصاب
+</span>
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💸 الزكاة الواجبة
+
+</div>
+
+<div class="resultValue">
+
+${zakatAmount.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📅 تذكير
+
+</div>
+
+<div>
+
+يشترط حولان الحول وبلوغ النصاب
+قبل وجوب الزكاة.
+
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"zakat_result",
+result.innerHTML
+);
+
+// إظهار الرسم
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"block";
+
+// الرسم العمودي
+
+const chartCtx =
+document.getElementById(
+"zakatChart"
+);
+
+if(
+window.zakatChartInstance
+){
+
+window.zakatChartInstance
+.destroy();
+
+}
+
+window.zakatChartInstance =
+new Chart(chartCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"النقد",
+"الذهب",
+"الفضة",
+"الأسهم",
+"العملات الرقمية"
+
+],
+
+datasets:[{
+
+label:"القيمة بالريال",
+
+data:[
+
+cash,
+goldValue,
+silverValue,
+stocks,
+crypto
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#fbc02d",
+"#9e9e9e",
+"#2e7d32",
+"#ef6c00"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+
+y:{
+beginAtZero:true
+}
+
+}
+
+}
+
+});
+
+// الرسم الدائري
+
+const pieCtx =
+document.getElementById(
+"zakatPieChart"
+);
+
+if(
+window.zakatPieChartInstance
+){
+
+window.zakatPieChartInstance
+.destroy();
+
+}
+
+window.zakatPieChartInstance =
+new Chart(pieCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"النقد",
+"الذهب",
+"الفضة",
+"الأسهم",
+"العملات الرقمية"
+
+],
+
+datasets:[{
+
+data:[
+
+cash,
+goldValue,
+silverValue,
+stocks,
+crypto
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#fbc02d",
+"#9e9e9e",
+"#2e7d32",
+"#ef6c00"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true
+
+}
+
+});
+
+showNotification(
+"✅ تم حساب الزكاة بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+</div>
