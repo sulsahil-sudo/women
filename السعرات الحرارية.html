@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة السعرات الحرارية</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:750px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#1565c0;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e3f2fd;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+box-shadow:0 4px 12px rgba(0,0,0,.2);
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+padding:0;
+margin:0;
+}
+
+@media(max-width:600px){
+
+#notification{
+left:10px;
+right:10px;
+max-width:none;
+font-size:14px;
+padding:12px 45px 12px 12px;
+}
+
+}
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>🔥 حاسبة السعرات الحرارية</h2>
+
+<label>العمر</label>
+<input type="number" id="age">
+
+<label>الوزن (كجم)</label>
+<input type="number" id="weight">
+
+<label>الطول (سم)</label>
+<input type="number" id="height">
+
+<label>الجنس</label>
+<select id="gender">
+<option value="male">ذكر</option>
+<option value="female">أنثى</option>
+</select>
+
+<label>مستوى النشاط</label>
+<select id="activity">
+
+<option value="1.2">
+خامل
+</option>
+
+<option value="1.375">
+نشاط خفيف
+</option>
+
+<option value="1.55">
+نشاط متوسط
+</option>
+
+<option value="1.725">
+نشاط عالي
+</option>
+
+<option value="1.9">
+نشاط رياضي مكثف
+</option>
+
+</select>
+
+<label>الهدف</label>
+<select id="goal">
+
+<option value="maintain">
+الحفاظ على الوزن
+</option>
+
+<option value="loseSlow">
+خسارة وزن بطيئة
+</option>
+
+<option value="loseMedium">
+خسارة وزن متوسطة
+</option>
+
+<option value="loseFast">
+خسارة وزن سريعة
+</option>
+
+<option value="gainSlow">
+بناء عضلات بطيء
+</option>
+
+<option value="gainMedium">
+بناء عضلات متوسط
+</option>
+
+<option value="gainFast">
+بناء عضلات سريع
+</option>
+
+</select>
+
+<label>عدد الوجبات يومياً</label>
+<input
+type="number"
+id="meals"
+value="4"
+min="1"
+max="12">
+
+<button onclick="calculateCalories()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+const age=
+localStorage.getItem("calorie_age");
+
+const weight=
+localStorage.getItem("calorie_weight");
+
+const height=
+localStorage.getItem("calorie_height");
+
+const gender=
+localStorage.getItem("calorie_gender");
+
+const activity=
+localStorage.getItem("calorie_activity");
+
+const goal=
+localStorage.getItem("calorie_goal");
+
+const meals=
+localStorage.getItem("calorie_meals");
+
+const savedResult=
+localStorage.getItem("calorie_result");
+
+if(age)
+document.getElementById("age").value=
+age;
+
+if(weight)
+document.getElementById("weight").value=
+weight;
+
+if(height)
+document.getElementById("height").value=
+height;
+
+if(gender)
+document.getElementById("gender").value=
+gender;
+
+if(activity)
+document.getElementById("activity").value=
+activity;
+
+if(goal)
+document.getElementById("goal").value=
+goal;
+
+if(meals)
+document.getElementById("meals").value=
+meals;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display="none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById("notification");
+
+const text=
+document.getElementById("notificationText");
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function clearSaved(){
+
+const confirmDelete=
+confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+);
+
+if(!confirmDelete){
+return;
+}
+
+localStorage.removeItem("calorie_age");
+localStorage.removeItem("calorie_weight");
+localStorage.removeItem("calorie_height");
+localStorage.removeItem("calorie_gender");
+localStorage.removeItem("calorie_activity");
+localStorage.removeItem("calorie_goal");
+localStorage.removeItem("calorie_meals");
+localStorage.removeItem("calorie_result");
+
+document.getElementById("age").value="";
+document.getElementById("weight").value="";
+document.getElementById("height").value="";
+document.getElementById("gender").value="male";
+document.getElementById("activity").value="1.2";
+document.getElementById("goal").value="maintain";
+document.getElementById("meals").value="4";
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateCalories(){
+
+const age=
+parseFloat(
+document.getElementById("age").value
+);
+
+const weight=
+parseFloat(
+document.getElementById("weight").value
+);
+
+const height=
+parseFloat(
+document.getElementById("height").value
+);
+
+const gender=
+document.getElementById("gender").value;
+
+const activity=
+parseFloat(
+document.getElementById("activity").value
+);
+
+const goal=
+document.getElementById("goal").value;
+
+const meals=
+parseInt(
+document.getElementById("meals").value
+);
+
+if(
+isNaN(age)||
+isNaN(weight)||
+isNaN(height)||
+isNaN(meals)
+){
+showNotification(
+"⚠️ أدخل جميع البيانات المطلوبة"
+);
+return;
+}
+
+if(age < 10 || age > 120){
+showNotification(
+"⚠️ العمر يجب أن يكون بين 10 و 120"
+);
+return;
+}
+
+if(weight < 20 || weight > 300){
+showNotification(
+"⚠️ الوزن غير منطقي"
+);
+return;
+}
+
+if(height < 100 || height > 250){
+showNotification(
+"⚠️ الطول غير منطقي"
+);
+return;
+}
+
+if(meals < 1 || meals > 12){
+showNotification(
+"⚠️ عدد الوجبات يجب أن يكون بين 1 و 12"
+);
+return;
+}
+
+localStorage.setItem(
+"calorie_age",
+age
+);
+
+localStorage.setItem(
+"calorie_weight",
+weight
+);
+
+localStorage.setItem(
+"calorie_height",
+height
+);
+
+localStorage.setItem(
+"calorie_gender",
+gender
+);
+
+localStorage.setItem(
+"calorie_activity",
+activity
+);
+
+localStorage.setItem(
+"calorie_goal",
+goal
+);
+
+localStorage.setItem(
+"calorie_meals",
+meals
+);
+  // حساب BMR
+
+let bmr;
+
+if(gender==="male"){
+
+bmr =
+(10 * weight) +
+(6.25 * height) -
+(5 * age) + 5;
+
+}else{
+
+bmr =
+(10 * weight) +
+(6.25 * height) -
+(5 * age) - 161;
+
+}
+
+// الاحتياج اليومي
+
+const maintenanceCalories =
+bmr * activity;
+
+// تحديد السعرات حسب الهدف
+
+let targetCalories =
+maintenanceCalories;
+
+let proteinFactor = 1.6;
+
+switch(goal){
+
+case "loseSlow":
+targetCalories -= 250;
+proteinFactor = 1.8;
+break;
+
+case "loseMedium":
+targetCalories -= 500;
+proteinFactor = 2.0;
+break;
+
+case "loseFast":
+targetCalories -= 750;
+proteinFactor = 2.2;
+break;
+
+case "gainSlow":
+targetCalories += 250;
+proteinFactor = 2.0;
+break;
+
+case "gainMedium":
+targetCalories += 500;
+proteinFactor = 2.2;
+break;
+
+case "gainFast":
+targetCalories += 750;
+proteinFactor = 2.4;
+break;
+
+default:
+proteinFactor = 1.6;
+
+}
+
+// البروتين
+
+const dailyProtein =
+weight * proteinFactor;
+
+const proteinPerMeal =
+dailyProtein / meals;
+
+// BMI
+
+const bmi =
+weight /
+Math.pow(height / 100 , 2);
+
+let bmiCategory="";
+
+if(bmi < 18.5){
+
+bmiCategory="نحافة";
+
+}else if(bmi < 25){
+
+bmiCategory="وزن طبيعي";
+
+}else if(bmi < 30){
+
+bmiCategory="زيادة وزن";
+
+}else if(bmi < 35){
+
+bmiCategory="سمنة درجة أولى";
+
+}else if(bmi < 40){
+
+bmiCategory="سمنة درجة ثانية";
+
+}else{
+
+bmiCategory="سمنة مفرطة";
+
+}
+
+// عرض النتائج
+
+const result =
+document.getElementById("result");
+
+result.style.display="block";
+
+result.innerHTML=`
+
+🔥 معدل الأيض الأساسي BMR
+
+<br><br>
+
+${bmr.toFixed(0)} سعرة
+
+<br><br>
+
+⚡ الاحتياج اليومي للحفاظ على الوزن
+
+<br><br>
+
+${maintenanceCalories.toFixed(0)} سعرة
+
+<br><br>
+
+🎯 السعرات حسب الهدف
+
+<br><br>
+
+${targetCalories.toFixed(0)} سعرة
+
+<br><br>
+
+🥩 البروتين اليومي
+
+<br><br>
+
+${dailyProtein.toFixed(1)} جرام
+
+<br><br>
+
+🍽️ البروتين لكل وجبة
+
+<br><br>
+
+${proteinPerMeal.toFixed(1)} جرام
+
+<br><br>
+
+📊 مؤشر كتلة الجسم BMI
+
+<br><br>
+
+${bmi.toFixed(1)}
+
+<br><br>
+
+📋 تصنيف BMI
+
+<br><br>
+
+${bmiCategory}
+
+`;
+
+localStorage.setItem(
+"calorie_result",
+result.innerHTML
+);
+
+showNotification(
+"✅ تم الحساب بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
