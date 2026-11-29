@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة تكلفة البناء</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:750px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#0d47a1;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#0d47a1;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e3f2fd;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>🏠 حاسبة تكلفة البناء</h2>
+
+<label>مساحة البناء (م²)</label>
+<input type="number" id="area">
+
+<label>تكلفة البناء للمتر الواحد (ريال)</label>
+<input type="number" id="costPerMeter">
+
+<label>نوع التشطيب</label>
+<select id="finishType">
+<option value="اقتصادي">اقتصادي</option>
+<option value="متوسط">متوسط</option>
+<option value="فاخر">فاخر</option>
+</select>
+
+<label>تكلفة إضافية (ريال)</label>
+<input type="number" id="extraCost" value="0">
+
+<label>نسبة الضريبة (%)</label>
+<input
+type="number"
+id="vat"
+value="15"
+min="0"
+max="100">
+
+<button onclick="calculateBuildingCost()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+  <script>
+
+window.onload=function(){
+
+const area=
+localStorage.getItem("building_area");
+
+const costPerMeter=
+localStorage.getItem("building_costPerMeter");
+
+const finishType=
+localStorage.getItem("building_finishType");
+
+const extraCost=
+localStorage.getItem("building_extraCost");
+
+const vat=
+localStorage.getItem("building_vat");
+
+const savedResult=
+localStorage.getItem("building_result");
+
+if(area)
+document.getElementById("area").value=
+area;
+
+if(costPerMeter)
+document.getElementById("costPerMeter").value=
+costPerMeter;
+
+if(finishType)
+document.getElementById("finishType").value=
+finishType;
+
+if(extraCost)
+document.getElementById("extraCost").value=
+extraCost;
+
+if(vat)
+document.getElementById("vat").value=
+vat;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function clearSaved(){
+
+localStorage.removeItem("building_area");
+localStorage.removeItem("building_costPerMeter");
+localStorage.removeItem("building_finishType");
+localStorage.removeItem("building_extraCost");
+localStorage.removeItem("building_vat");
+localStorage.removeItem("building_result");
+
+document.getElementById("area").value="";
+document.getElementById("costPerMeter").value="";
+document.getElementById("finishType").value="اقتصادي";
+document.getElementById("extraCost").value="0";
+document.getElementById("vat").value="15";
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+alert("تم حذف البيانات المحفوظة");
+
+}
+
+function calculateBuildingCost(){
+
+const area=
+parseFloat(
+document.getElementById("area").value
+);
+
+const costPerMeter=
+parseFloat(
+document.getElementById("costPerMeter").value
+);
+
+const finishType=
+document.getElementById("finishType").value;
+
+const extraCost=
+parseFloat(
+document.getElementById("extraCost").value
+) || 0;
+
+const vat=
+parseFloat(
+document.getElementById("vat").value
+) || 0;
+
+if(
+isNaN(area)||
+isNaN(costPerMeter)
+){
+alert("أدخل جميع البيانات المطلوبة");
+return;
+}
+
+if(area <= 0){
+alert("مساحة البناء يجب أن تكون أكبر من صفر");
+return;
+}
+
+if(area > 100000){
+alert("مساحة البناء كبيرة بشكل غير منطقي");
+return;
+}
+
+if(costPerMeter <= 0){
+alert("تكلفة المتر يجب أن تكون أكبر من صفر");
+return;
+}
+
+if(costPerMeter > 10000){
+alert("تكلفة المتر مرتفعة بشكل غير منطقي");
+return;
+}
+
+if(extraCost < 0){
+alert("التكلفة الإضافية لا يمكن أن تكون سالبة");
+return;
+}
+
+if(extraCost > 100000000){
+alert("التكلفة الإضافية كبيرة بشكل غير منطقي");
+return;
+}
+
+if(vat < 0 || vat > 100){
+alert("نسبة الضريبة يجب أن تكون بين 0 و 100");
+return;
+}
+
+const allowedFinishes=[
+"اقتصادي",
+"متوسط",
+"فاخر"
+];
+
+if(
+!allowedFinishes.includes(finishType)
+){
+alert("نوع التشطيب غير صحيح");
+return;
+}
+
+localStorage.setItem(
+"building_area",
+area
+);
+
+localStorage.setItem(
+"building_costPerMeter",
+costPerMeter
+);
+
+localStorage.setItem(
+"building_finishType",
+finishType
+);
+
+localStorage.setItem(
+"building_extraCost",
+extraCost
+);
+
+localStorage.setItem(
+"building_vat",
+vat
+);
+  let finishMultiplier = 1;
+
+if(finishType === "متوسط"){
+finishMultiplier = 1.15;
+}
+
+if(finishType === "فاخر"){
+finishMultiplier = 1.35;
+}
+
+// تكلفة البناء الأساسية
+
+const baseCost =
+area * costPerMeter;
+
+// تكلفة التشطيب حسب النوع
+
+const finishCost =
+baseCost * (finishMultiplier - 1);
+
+// تكلفة قبل الضريبة
+
+const subTotal =
+baseCost +
+finishCost +
+extraCost;
+
+// قيمة الضريبة
+
+const vatAmount =
+subTotal * (vat / 100);
+
+// إجمالي التكلفة
+
+const totalCost =
+subTotal +
+vatAmount;
+
+// تكلفة المتر بعد جميع الإضافات
+
+const finalCostPerMeter =
+totalCost / area;
+
+// عرض النتائج
+
+const result =
+document.getElementById("result");
+
+result.style.display = "block";
+
+result.innerHTML = `
+
+🏠 مساحة البناء
+
+<br><br>
+
+${area.toFixed(2)} م²
+
+<br><br>
+
+🔨 نوع التشطيب
+
+<br><br>
+
+${finishType}
+
+<br><br>
+
+💰 تكلفة البناء الأساسية
+
+<br><br>
+
+${baseCost.toFixed(2)} ريال
+
+<br><br>
+
+✨ تكلفة التشطيب
+
+<br><br>
+
+${finishCost.toFixed(2)} ريال
+
+<br><br>
+
+➕ التكلفة الإضافية
+
+<br><br>
+
+${extraCost.toFixed(2)} ريال
+
+<br><br>
+
+🧾 الضريبة
+
+<br><br>
+
+${vatAmount.toFixed(2)} ريال
+
+<br><br>
+
+🏠 إجمالي تكلفة البناء
+
+<br><br>
+
+${totalCost.toFixed(2)} ريال
+
+<br><br>
+
+📊 تكلفة المتر النهائية
+
+<br><br>
+
+${finalCostPerMeter.toFixed(2)} ريال/م²
+
+`;
+
+// حفظ النتائج
+
+localStorage.setItem(
+"building_result",
+result.innerHTML
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
