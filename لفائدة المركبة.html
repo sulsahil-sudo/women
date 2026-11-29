@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الفائدة المركبة الاحترافية</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#f4fff4;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:750px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px #ddd;
+}
+
+h2{
+text-align:center;
+color:#2e7d32;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:12px;
+font-size:18px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#2e7d32;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+.pdfBtn{
+background:#ef6c00;
+}
+
+.shareBtn{
+background:#8e24aa;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+overflow-x:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+background:white;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:center;
+}
+
+th{
+background:#2e7d32;
+color:white;
+}
+
+canvas{
+max-width:100%;
+margin-top:25px;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>📈 حاسبة الفائدة المركبة الاحترافية</h2>
+
+<label>رأس المال الابتدائي (ريال)</label>
+<input type="number" id="principal">
+
+<label>العائد (%)</label>
+<input type="number" id="rate" step="0.01">
+
+<label>نوع العائد</label>
+<select id="rateType">
+<option value="annual">سنوي</option>
+<option value="monthly">شهري</option>
+</select>
+
+<label>الإيداع الشهري (اختياري)</label>
+<input type="number" id="monthly" value="0">
+
+<label>عدد السنوات</label>
+<input type="number" id="years">
+
+<label>العائد البديل (%) للمقارنة</label>
+<input type="number" id="rate2" value="10">
+
+<label>الإيداع البديل الشهري</label>
+<input type="number" id="monthly2" value="0">
+
+<button onclick="calculateCompound()">
+احسب
+</button>
+
+<button class="printBtn" onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="pdfBtn" onclick="exportPDF()">
+📄 تصدير PDF
+</button>
+
+<button class="shareBtn" onclick="shareResults()">
+📤 نسخ النتائج
+</button>
+
+<button class="resetBtn" onclick="resetForm()">
+🔄 إعادة ضبط الحقول
+</button>
+
+<div id="result"></div>
+
+</div>
+  <canvas id="growthChart"></canvas>
+
+<script>
+
+let chartInstance=null;
+
+function shareResults(){
+
+const text=
+document.getElementById('result').innerText;
+
+navigator.clipboard.writeText(text);
+
+alert('تم نسخ النتائج');
+}
+
+function resetForm(){
+
+document.getElementById('principal').value='';
+document.getElementById('rate').value='';
+document.getElementById('monthly').value='0';
+document.getElementById('years').value='';
+document.getElementById('rate2').value='10';
+document.getElementById('monthly2').value='0';
+
+const result=
+document.getElementById('result');
+
+result.style.display='none';
+
+result.innerHTML='';
+
+if(chartInstance){
+chartInstance.destroy();
+}
+}
+
+function exportPDF(){
+
+const result=
+document.getElementById('result');
+
+if(result.style.display==='none'){
+alert('قم بالحساب أولاً');
+return;
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf=
+new jsPDF();
+
+pdf.setFontSize(16);
+
+pdf.text(
+"Compound Interest Report",
+10,
+20
+);
+
+const lines=
+pdf.splitTextToSize(
+result.innerText,
+180
+);
+
+pdf.text(
+lines,
+10,
+35
+);
+
+pdf.save(
+"compound-interest-report.pdf"
+);
+}
+
+function calculateCompound(){
+
+const principal=
+parseFloat(
+document.getElementById('principal').value
+);
+
+const rate=
+parseFloat(
+document.getElementById('rate').value
+);
+
+const monthly=
+parseFloat(
+document.getElementById('monthly').value
+) || 0;
+
+const years=
+parseFloat(
+document.getElementById('years').value
+);
+
+const rate2=
+parseFloat(
+document.getElementById('rate2').value
+);
+
+const monthly2=
+parseFloat(
+document.getElementById('monthly2').value
+) || 0;
+
+const rateType=
+document.getElementById('rateType').value;
+
+if(
+isNaN(principal) ||
+isNaN(rate) ||
+isNaN(years) ||
+isNaN(rate2)
+){
+alert('أدخل جميع البيانات');
+return;
+}
+
+if(principal < 0){
+alert('رأس المال لا يمكن أن يكون سالباً');
+return;
+}
+
+if(monthly < 0 || monthly2 < 0){
+alert('الإيداع الشهري لا يمكن أن يكون سالباً');
+return;
+}
+
+if(rate < 0 || rate2 < 0){
+alert('العائد لا يمكن أن يكون سالباً');
+return;
+}
+
+if(years <= 0){
+alert('عدد السنوات غير صحيح');
+return;
+}
+
+let monthlyRate;
+
+if(rateType==="annual"){
+
+monthlyRate=
+(rate/100)/12;
+
+}else{
+
+monthlyRate=
+(rate/100);
+
+}
+
+let balance=
+principal;
+
+let invested=
+principal;
+
+let schedule=
+`
+<table>
+<tr>
+<th>السنة</th>
+<th>الإيداعات</th>
+<th>الأرباح</th>
+<th>الرصيد</th>
+</tr>
+`;
+
+let labels=[];
+let balances=[];
+let deposits=[];
+let profits=[];
+  for(let y=1;y<=years;y++){
+
+const investedBefore=
+invested;
+
+for(let m=1;m<=12;m++){
+
+balance+=monthly;
+invested+=monthly;
+
+balance*=(1+monthlyRate);
+
+}
+
+const profit=
+balance-invested;
+
+schedule+=`
+<tr>
+<td>${y}</td>
+<td>${invested.toFixed(2)} ريال</td>
+<td>${profit.toFixed(2)} ريال</td>
+<td>${balance.toFixed(2)} ريال</td>
+</tr>
+`;
+
+labels.push("سنة "+y);
+balances.push(balance.toFixed(2));
+deposits.push(invested.toFixed(2));
+profits.push(profit.toFixed(2));
+
+}
+
+schedule+=`</table>`;
+
+let monthlyRate2;
+
+if(rateType==="annual"){
+
+monthlyRate2=
+(rate2/100)/12;
+
+}else{
+
+monthlyRate2=
+(rate2/100);
+
+}
+
+let balance2=
+principal;
+
+for(let y=1;y<=years;y++){
+
+for(let m=1;m<=12;m++){
+
+balance2+=monthly2;
+
+balance2*=(1+monthlyRate2);
+
+}
+
+}
+
+const totalDeposits=
+principal+
+(monthly*years*12);
+
+const totalProfit=
+balance-totalDeposits;
+
+const comparisonTable=
+`
+<table>
+
+<tr>
+<th>السيناريو</th>
+<th>القيمة النهائية</th>
+</tr>
+
+<tr>
+<td>الحالي</td>
+<td>${balance.toFixed(2)} ريال</td>
+</tr>
+
+<tr>
+<td>البديل</td>
+<td>${balance2.toFixed(2)} ريال</td>
+</tr>
+
+</table>
+`;
+
+const result=
+document.getElementById('result');
+
+result.style.display='block';
+
+result.innerHTML=`
+
+💰 القيمة النهائية
+
+<br><br>
+
+${balance.toFixed(2)} ريال
+
+<br><br>
+
+📈 إجمالي الأرباح
+
+<br><br>
+
+${totalProfit.toFixed(2)} ريال
+
+<br><br>
+
+💵 إجمالي الإيداعات
+
+<br><br>
+
+${totalDeposits.toFixed(2)} ريال
+
+<br><br>
+
+📊 مقارنة السيناريوهات
+
+${comparisonTable}
+
+<br><br>
+
+📋 جدول النمو السنوي
+
+${schedule}
+
+`;
+
+if(chartInstance){
+chartInstance.destroy();
+}
+
+const ctx=
+document.getElementById('growthChart');
+
+chartInstance=
+new Chart(ctx,{
+
+type:'line',
+
+data:{
+
+labels:labels,
+
+datasets:[
+
+{
+label:'الرصيد',
+data:balances,
+borderColor:'#2e7d32',
+backgroundColor:'#2e7d32',
+tension:.3
+},
+
+{
+label:'الإيداعات',
+data:deposits,
+borderColor:'#1565c0',
+backgroundColor:'#1565c0',
+tension:.3
+},
+
+{
+label:'الأرباح',
+data:profits,
+borderColor:'#ef6c00',
+backgroundColor:'#ef6c00',
+tension:.3
+}
+
+]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+result.scrollIntoView({
+behavior:'smooth',
+block:'center'
+});
+
+}
+
+</script>
+
+</body>
+</html>
