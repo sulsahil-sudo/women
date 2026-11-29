@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة استهلاك الوقود</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#fffaf2;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:700px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#ef6c00;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#ef6c00;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#fff3e0;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>⛽ حاسبة استهلاك الوقود</h2>
+
+<label>المسافة المقطوعة (كم)</label>
+<input type="number" id="distance">
+
+<label>سعر اللتر (ريال)</label>
+<input type="number" id="fuelPrice">
+
+<label>معدل استهلاك السيارة (كم/لتر)</label>
+<input type="number" id="efficiency">
+
+<label>نوع الوقود</label>
+<select id="fuelType">
+<option>91</option>
+<option>95</option>
+<option>ديزل</option>
+</select>
+
+<button onclick="calculateFuel()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+  <script>
+
+window.onload=function(){
+
+const distance=
+localStorage.getItem("fuel_distance");
+
+const fuelPrice=
+localStorage.getItem("fuel_price");
+
+const efficiency=
+localStorage.getItem("fuel_efficiency");
+
+const fuelType=
+localStorage.getItem("fuel_type");
+
+const savedResult=
+localStorage.getItem("fuel_result");
+
+if(distance)
+document.getElementById("distance").value=
+distance;
+
+if(fuelPrice)
+document.getElementById("fuelPrice").value=
+fuelPrice;
+
+if(efficiency)
+document.getElementById("efficiency").value=
+efficiency;
+
+if(fuelType)
+document.getElementById("fuelType").value=
+fuelType;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function clearSaved(){
+
+localStorage.removeItem("fuel_distance");
+localStorage.removeItem("fuel_price");
+localStorage.removeItem("fuel_efficiency");
+localStorage.removeItem("fuel_type");
+localStorage.removeItem("fuel_result");
+
+document.getElementById("distance").value="";
+document.getElementById("fuelPrice").value="";
+document.getElementById("efficiency").value="";
+
+document.getElementById("fuelType").selectedIndex=0;
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+alert("تم حذف البيانات المحفوظة");
+
+}
+
+function calculateFuel(){
+
+const distance=
+parseFloat(
+document.getElementById("distance").value
+);
+
+const fuelPrice=
+parseFloat(
+document.getElementById("fuelPrice").value
+);
+
+const efficiency=
+parseFloat(
+document.getElementById("efficiency").value
+);
+
+const fuelType=
+document.getElementById("fuelType").value;
+
+if(
+isNaN(distance)||
+isNaN(fuelPrice)||
+isNaN(efficiency)
+){
+alert("أدخل جميع البيانات");
+return;
+}
+
+if(
+distance<=0||
+fuelPrice<=0||
+efficiency<=0
+){
+alert("القيم يجب أن تكون أكبر من صفر");
+return;
+}
+
+localStorage.setItem(
+"fuel_distance",
+distance
+);
+
+localStorage.setItem(
+"fuel_price",
+fuelPrice
+);
+
+localStorage.setItem(
+"fuel_efficiency",
+efficiency
+);
+
+localStorage.setItem(
+"fuel_type",
+fuelType
+);
+  const litersUsed =
+distance / efficiency;
+
+const totalCost =
+litersUsed * fuelPrice;
+
+const costPerKm =
+totalCost / distance;
+
+const rangePerTank =
+efficiency * 45;
+
+const result =
+document.getElementById('result');
+
+result.style.display='block';
+
+result.innerHTML=`
+
+⛽ نوع الوقود
+
+<br><br>
+
+${fuelType}
+
+<br><br>
+
+🛣️ المسافة المقطوعة
+
+<br><br>
+
+${distance.toFixed(2)} كم
+
+<br><br>
+
+🧪 كمية الوقود المستهلكة
+
+<br><br>
+
+${litersUsed.toFixed(2)} لتر
+
+<br><br>
+
+💰 تكلفة الوقود الإجمالية
+
+<br><br>
+
+${totalCost.toFixed(2)} ريال
+
+<br><br>
+
+📊 تكلفة الكيلومتر الواحد
+
+<br><br>
+
+${costPerKm.toFixed(3)} ريال
+
+<br><br>
+
+🚗 المدى التقريبي لخزان 45 لتر
+
+<br><br>
+
+${rangePerTank.toFixed(0)} كم
+
+`;
+
+localStorage.setItem(
+"fuel_result",
+result.innerHTML
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
