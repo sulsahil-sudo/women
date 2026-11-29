@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة تمويل السيارات</title>
+
+<style>
+body{font-family:Tahoma,sans-serif;background:#fff6f0;margin:0;padding:20px}
+.close{position:fixed;top:15px;right:15px;width:45px;height:45px;line-height:45px;text-align:center;background:#e74c3c;color:#fff;text-decoration:none;border-radius:50%;font-size:22px;font-weight:bold}
+.box{max-width:500px;margin:70px auto;background:#fff;padding:20px;border-radius:20px;box-shadow:0 0 15px #ddd}
+h2{text-align:center;color:#ef6c00}
+label{display:block;margin:12px 0 8px;font-weight:bold}
+input{width:100%;padding:14px;font-size:18px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}
+button{width:100%;padding:14px;margin-top:15px;font-size:18px;background:#ef6c00;color:#fff;border:none;border-radius:12px}
+#result{display:none;margin-top:20px;padding:15px;background:#fff3e0;border-radius:12px;text-align:center;line-height:2}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>🚗 حاسبة تمويل السيارات</h2>
+
+<label>سعر السيارة (ريال)</label>
+<input type="number" id="price">
+
+<label>الدفعة الأولى (ريال)</label>
+<input type="number" id="down">
+
+<label>مدة التمويل (سنة)</label>
+<input type="number" id="years">
+
+<button onclick="calcCar()">احسب</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+function calcCar(){
+
+const price=parseFloat(document.getElementById("price").value);
+const down=parseFloat(document.getElementById("down").value);
+const years=parseFloat(document.getElementById("years").value);
+
+if(!price||years<=0){
+alert("أدخل البيانات");
+return;
+}
+
+const finance=price-(down||0);
+const monthly=(finance/(years*12)).toFixed(2);
+
+document.getElementById("result").style.display="block";
+document.getElementById("result").innerHTML=`
+🚗 مبلغ التمويل
+
+<br><br>
+
+${finance.toFixed(2)} ريال
+
+<br><br>
+
+📅 القسط الشهري التقريبي
+
+<br><br>
+
+${monthly} ريال
+`;
+}
+</script>
+
+</body>
+</html>
