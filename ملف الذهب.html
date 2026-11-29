@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الذهب الاحترافية</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#fffbea;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:700px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px #ddd;
+}
+
+h2{
+text-align:center;
+color:#b8860b;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#b8860b;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#666;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#fff8dc;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>🪙 حاسبة الذهب الاحترافية</h2>
+
+<label>عيار الذهب</label>
+
+<select id="karat">
+<option value="24">24</option>
+<option value="22">22</option>
+<option value="21" selected>21</option>
+<option value="18">18</option>
+</select>
+
+<label>الوزن (جرام)</label>
+<input type="number" id="grams">
+
+<label>سعر شراء الجرام</label>
+<input type="number" id="buyPrice">
+
+<label>السعر الحالي للجرام</label>
+<input type="number" id="currentPrice">
+
+<label>المصنعية لكل جرام</label>
+<input type="number" id="making" value="0">
+
+<label>الضريبة (%)</label>
+<input type="number" id="vat" value="15">
+
+<button onclick="calculateGold()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+
+</div>
+<script>
+
+window.onload=function(){
+
+const grams=
+localStorage.getItem("gold_grams");
+
+const buyPrice=
+localStorage.getItem("gold_buyPrice");
+
+const currentPrice=
+localStorage.getItem("gold_currentPrice");
+
+const making=
+localStorage.getItem("gold_making");
+
+const vat=
+localStorage.getItem("gold_vat");
+
+const karat=
+localStorage.getItem("gold_karat");
+
+const savedResult=
+localStorage.getItem("gold_result");
+
+if(grams)
+document.getElementById("grams").value=
+grams;
+
+if(buyPrice)
+document.getElementById("buyPrice").value=
+buyPrice;
+
+if(currentPrice)
+document.getElementById("currentPrice").value=
+currentPrice;
+
+if(making)
+document.getElementById("making").value=
+making;
+
+if(vat)
+document.getElementById("vat").value=
+vat;
+
+if(karat)
+document.getElementById("karat").value=
+karat;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function clearSaved(){
+
+localStorage.removeItem("gold_grams");
+localStorage.removeItem("gold_buyPrice");
+localStorage.removeItem("gold_currentPrice");
+localStorage.removeItem("gold_making");
+localStorage.removeItem("gold_vat");
+localStorage.removeItem("gold_karat");
+localStorage.removeItem("gold_result");
+
+document.getElementById("grams").value="";
+document.getElementById("buyPrice").value="";
+document.getElementById("currentPrice").value="";
+document.getElementById("making").value="0";
+document.getElementById("vat").value="15";
+document.getElementById("karat").value="21";
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+alert("تم حذف البيانات المحفوظة");
+
+}
+
+function calculateGold(){
+
+const karat=
+parseFloat(
+document.getElementById("karat").value
+);
+
+const grams=
+parseFloat(
+document.getElementById("grams").value
+);
+
+const buyPrice=
+parseFloat(
+document.getElementById("buyPrice").value
+);
+
+const currentPrice=
+parseFloat(
+document.getElementById("currentPrice").value
+);
+
+const making=
+parseFloat(
+document.getElementById("making").value
+) || 0;
+
+const vat=
+parseFloat(
+document.getElementById("vat").value
+) || 0;
+
+if(
+isNaN(grams) ||
+isNaN(buyPrice) ||
+isNaN(currentPrice)
+){
+alert("أدخل جميع البيانات");
+return;
+}
+
+if(
+grams<=0 ||
+buyPrice<=0 ||
+currentPrice<=0
+){
+alert("القيم يجب أن تكون أكبر من صفر");
+return;
+}
+
+localStorage.setItem(
+"gold_grams",
+grams
+);
+
+localStorage.setItem(
+"gold_buyPrice",
+buyPrice
+);
+
+localStorage.setItem(
+"gold_currentPrice",
+currentPrice
+);
+
+localStorage.setItem(
+"gold_making",
+making
+);
+
+localStorage.setItem(
+"gold_vat",
+vat
+);
+
+localStorage.setItem(
+"gold_karat",
+karat
+);
+  const baseCost =
+grams * buyPrice;
+
+const makingCost =
+grams * making;
+
+const vatAmount =
+(baseCost + makingCost) *
+(vat / 100);
+
+const totalCost =
+baseCost +
+makingCost +
+vatAmount;
+
+const sellValue =
+grams * currentPrice;
+
+const netProfit =
+sellValue - totalCost;
+
+const percent =
+(netProfit / totalCost) * 100;
+
+const result =
+document.getElementById('result');
+
+result.style.display='block';
+
+result.innerHTML=`
+
+🪙 العيار
+
+<br><br>
+
+${karat}
+
+<br><br>
+
+⚖️ الوزن
+
+<br><br>
+
+${grams} جرام
+
+<br><br>
+
+💰 قيمة الذهب قبل المصنعية والضريبة
+
+<br><br>
+
+${baseCost.toFixed(2)} ريال
+
+<br><br>
+
+🔨 المصنعية
+
+<br><br>
+
+${makingCost.toFixed(2)} ريال
+
+<br><br>
+
+🧾 الضريبة
+
+<br><br>
+
+${vatAmount.toFixed(2)} ريال
+
+<br><br>
+
+💵 إجمالي تكلفة الشراء
+
+<br><br>
+
+${totalCost.toFixed(2)} ريال
+
+<br><br>
+
+🏷️ سعر البيع الحالي
+
+<br><br>
+
+${sellValue.toFixed(2)} ريال
+
+<br><br>
+
+✅ المكسب الصافي
+
+<br><br>
+
+${netProfit.toFixed(2)} ريال
+
+<br><br>
+
+📊 نسبة الربح أو الخسارة
+
+<br><br>
+
+${percent.toFixed(2)} %
+`;
+
+localStorage.setItem(
+"gold_result",
+result.innerHTML
+);
+
+}
+
+</script>
+
+</body>
+</html>
