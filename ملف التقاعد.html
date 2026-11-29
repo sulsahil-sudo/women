@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة التقاعد</title>
+
+<style>
+
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:850px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#2e7d32;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#2e7d32;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#currencyNotice{
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+color:#856404;
+border:1px solid #ffeeba;
+border-radius:12px;
+line-height:1.8;
+font-size:14px;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+padding:0;
+margin:0;
+}
+
+@media(max-width:768px){
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>🏦 حاسبة التقاعد</h2>
+
+<label>العمر الحالي</label>
+<input
+type="number"
+id="currentAge">
+
+<label>عمر التقاعد</label>
+<input
+type="number"
+id="retirementAge">
+
+<label>المدخرات الحالية</label>
+<input
+type="number"
+id="currentSavings">
+
+<label>الادخار الشهري</label>
+<input
+type="number"
+id="monthlySaving">
+
+<label>العائد السنوي المتوقع (%)</label>
+<input
+type="number"
+id="annualReturn"
+value="8"
+step="0.1">
+
+<label>معدل التضخم السنوي (%)</label>
+<input
+type="number"
+id="inflation"
+value="3"
+step="0.1">
+
+<label>معدل السحب السنوي (%)</label>
+<select id="withdrawRate">
+
+<option value="4">
+4%
+</option>
+
+<option value="5">
+5%
+</option>
+
+<option value="6">
+6%
+</option>
+
+</select>
+
+<label>العملة</label>
+
+<select id="currency">
+
+<option value="SAR">
+ريال سعودي
+</option>
+
+<option value="USD">
+دولار أمريكي
+</option>
+
+<option value="AED">
+درهم إماراتي
+</option>
+
+<option value="KWD">
+دينار كويتي
+</option>
+
+<option value="QAR">
+ريال قطري
+</option>
+
+<option value="BHD">
+دينار بحريني
+</option>
+
+<option value="EUR">
+يورو
+</option>
+
+<option value="EGP">
+جنيه مصري
+</option>
+
+</select>
+
+<div id="currencyNotice">
+
+⚠️ أسعار الصرف المستخدمة تقريبية وثابتة داخل الحاسبة وليست أسعاراً لحظية من السوق.
+
+</div>
+
+<button onclick="calculateRetirement()">
+
+احسب التقاعد
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+const exchangeRates={
+
+SAR:1,
+USD:0.2667,
+AED:0.979,
+KWD:0.082,
+QAR:0.973,
+BHD:0.100,
+EUR:0.245,
+EGP:13.15
+
+};
+
+window.onload=function(){
+
+const currentAge=
+localStorage.getItem(
+"retirement_currentAge"
+);
+
+const retirementAge=
+localStorage.getItem(
+"retirement_retirementAge"
+);
+
+const currentSavings=
+localStorage.getItem(
+"retirement_currentSavings"
+);
+
+const monthlySaving=
+localStorage.getItem(
+"retirement_monthlySaving"
+);
+
+const annualReturn=
+localStorage.getItem(
+"retirement_annualReturn"
+);
+
+const inflation=
+localStorage.getItem(
+"retirement_inflation"
+);
+
+const withdrawRate=
+localStorage.getItem(
+"retirement_withdrawRate"
+);
+
+const currency=
+localStorage.getItem(
+"retirement_currency"
+);
+
+const savedResult=
+localStorage.getItem(
+"retirement_result"
+);
+
+if(currentAge)
+document.getElementById(
+"currentAge"
+).value=currentAge;
+
+if(retirementAge)
+document.getElementById(
+"retirementAge"
+).value=retirementAge;
+
+if(currentSavings)
+document.getElementById(
+"currentSavings"
+).value=currentSavings;
+
+if(monthlySaving)
+document.getElementById(
+"monthlySaving"
+).value=monthlySaving;
+
+if(annualReturn)
+document.getElementById(
+"annualReturn"
+).value=annualReturn;
+
+if(inflation)
+document.getElementById(
+"inflation"
+).value=inflation;
+
+if(withdrawRate)
+document.getElementById(
+"withdrawRate"
+).value=withdrawRate;
+
+if(currency)
+document.getElementById(
+"currency"
+).value=currency;
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display="block";
+
+document.getElementById(
+"result"
+).innerHTML=savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display="none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"currentAge"
+).value="";
+
+document.getElementById(
+"retirementAge"
+).value="";
+
+document.getElementById(
+"currentSavings"
+).value="";
+
+document.getElementById(
+"monthlySaving"
+).value="";
+
+document.getElementById(
+"annualReturn"
+).value="8";
+
+document.getElementById(
+"inflation"
+).value="3";
+
+document.getElementById(
+"withdrawRate"
+).value="4";
+
+document.getElementById(
+"currency"
+).value="SAR";
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+localStorage.removeItem(
+"retirement_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function clearSaved(){
+
+const confirmDelete=
+confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+);
+
+if(!confirmDelete){
+return;
+}
+
+localStorage.removeItem(
+"retirement_currentAge"
+);
+
+localStorage.removeItem(
+"retirement_retirementAge"
+);
+
+localStorage.removeItem(
+"retirement_currentSavings"
+);
+
+localStorage.removeItem(
+"retirement_monthlySaving"
+);
+
+localStorage.removeItem(
+"retirement_annualReturn"
+);
+
+localStorage.removeItem(
+"retirement_inflation"
+);
+
+localStorage.removeItem(
+"retirement_withdrawRate"
+);
+
+localStorage.removeItem(
+"retirement_currency"
+);
+
+localStorage.removeItem(
+"retirement_result"
+);
+
+resetFields();
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateRetirement(){
+
+const currentAge=
+parseFloat(
+document.getElementById(
+"currentAge"
+).value
+);
+
+const retirementAge=
+parseFloat(
+document.getElementById(
+"retirementAge"
+).value
+);
+
+const currentSavings=
+parseFloat(
+document.getElementById(
+"currentSavings"
+).value
+);
+
+const monthlySaving=
+parseFloat(
+document.getElementById(
+"monthlySaving"
+).value
+);
+
+const annualReturn=
+parseFloat(
+document.getElementById(
+"annualReturn"
+).value
+);
+
+const inflation=
+parseFloat(
+document.getElementById(
+"inflation"
+).value
+);
+
+const withdrawRate=
+parseFloat(
+document.getElementById(
+"withdrawRate"
+).value
+);
+
+const currency=
+document.getElementById(
+"currency"
+).value;
+
+if(
+isNaN(currentAge)||
+isNaN(retirementAge)||
+isNaN(currentSavings)||
+isNaN(monthlySaving)||
+isNaN(annualReturn)||
+isNaN(inflation)
+){
+
+showNotification(
+"⚠️ أدخل جميع البيانات المطلوبة"
+);
+
+return;
+
+}
+
+if(
+currentAge < 18 ||
+currentAge > 100
+){
+
+showNotification(
+"⚠️ العمر الحالي غير صحيح"
+);
+
+return;
+
+}
+
+if(
+retirementAge <= currentAge
+){
+
+showNotification(
+"⚠️ عمر التقاعد يجب أن يكون أكبر من العمر الحالي"
+);
+
+return;
+
+}
+
+if(
+currentSavings < 0 ||
+monthlySaving < 0
+){
+
+showNotification(
+"⚠️ قيم الادخار غير صحيحة"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"retirement_currentAge",
+currentAge
+);
+
+localStorage.setItem(
+"retirement_retirementAge",
+retirementAge
+);
+
+localStorage.setItem(
+"retirement_currentSavings",
+currentSavings
+);
+
+localStorage.setItem(
+"retirement_monthlySaving",
+monthlySaving
+);
+
+localStorage.setItem(
+"retirement_annualReturn",
+annualReturn
+);
+
+localStorage.setItem(
+"retirement_inflation",
+inflation
+);
+
+localStorage.setItem(
+"retirement_withdrawRate",
+withdrawRate
+);
+
+localStorage.setItem(
+"retirement_currency",
+currency
+);
+  // سنوات التقاعد
+
+const yearsToRetirement =
+retirementAge - currentAge;
+
+// القيمة المستقبلية للمدخرات الحالية
+
+const futureCurrentSavings =
+
+currentSavings *
+
+Math.pow(
+1 + (annualReturn/100),
+yearsToRetirement
+);
+
+// القيمة المستقبلية للادخار الشهري
+
+const monthlyRate =
+(annualReturn/100)/12;
+
+const months =
+yearsToRetirement * 12;
+
+let futureMonthlySavings = 0;
+
+if(monthlyRate > 0){
+
+futureMonthlySavings =
+
+monthlySaving *
+
+(
+(
+Math.pow(
+1 + monthlyRate,
+months
+)
+- 1
+)
+/
+monthlyRate
+);
+
+}
+else{
+
+futureMonthlySavings =
+monthlySaving * months;
+
+}
+
+// الرصيد النهائي
+
+const retirementBalance =
+
+futureCurrentSavings +
+futureMonthlySavings;
+
+// القيمة الحقيقية بعد التضخم
+
+const realValue =
+
+retirementBalance /
+
+Math.pow(
+1 + (inflation/100),
+yearsToRetirement
+);
+
+// خسارة القوة الشرائية
+
+const differenceValue =
+
+retirementBalance -
+realValue;
+
+const inflationLoss =
+
+(
+differenceValue /
+retirementBalance
+)
+* 100;
+
+// تحويل العملة
+
+const convertedBalance =
+
+retirementBalance *
+exchangeRates[currency];
+
+const convertedRealValue =
+
+realValue *
+exchangeRates[currency];
+
+const convertedDifference =
+
+differenceValue *
+exchangeRates[currency];
+
+// الدخل السنوي المتوقع
+
+const annualIncome =
+
+retirementBalance *
+(withdrawRate/100);
+
+// الدخل الشهري المتوقع
+
+const monthlyIncome =
+annualIncome / 12;
+
+const convertedIncome =
+
+monthlyIncome *
+exchangeRates[currency];
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📅 السنوات المتبقية للتقاعد
+
+</div>
+
+<div class="resultValue">
+
+${yearsToRetirement}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💰 الرصيد الاسمي عند التقاعد
+
+</div>
+
+<div class="resultValue">
+
+${convertedBalance.toLocaleString()}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📉 القيمة الحقيقية بعد التضخم
+
+</div>
+
+<div class="resultValue">
+
+${convertedRealValue.toLocaleString()}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 مقدار التآكل بسبب التضخم
+
+</div>
+
+<div class="resultValue">
+
+${convertedDifference.toLocaleString()}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📉 نسبة تآكل القوة الشرائية
+
+</div>
+
+<div class="resultValue">
+
+${inflationLoss.toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💸 الدخل الشهري المتوقع
+
+</div>
+
+<div class="resultValue">
+
+${convertedIncome.toLocaleString()}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+⚠️ ملاحظة
+
+</div>
+
+<div>
+
+أسعار الصرف المستخدمة تقريبية وقد تختلف عن الأسعار الفعلية الحالية.
+
+</div>
+
+</div>
+
+`;
+
+// حفظ النتائج
+
+localStorage.setItem(
+"retirement_result",
+result.innerHTML
+);
+
+showNotification(
+"✅ تم حساب التقاعد بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+</div>
