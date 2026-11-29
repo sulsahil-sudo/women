@@ -1,37 +1,59 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>بوابة الحاسبات الذكية</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>الحاسبات الذكية</title>
 
 <style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Tahoma,sans-serif;
-}
 
 body{
-background:#f6f3f8;
+font-family:Tahoma,sans-serif;
+background:#f4f7fb;
+margin:0;
 padding:20px;
 }
 
 .container{
-max-width:1200px;
+max-width:1000px;
 margin:auto;
+}
+
+h1{
+text-align:center;
+color:#1565c0;
+margin-bottom:30px;
+}
+
+.section{
+background:#1565c0;
+color:white;
+padding:12px;
+border-radius:10px;
+margin-top:25px;
+font-size:20px;
+font-weight:bold;
+}
+
+.grid{
+display:grid;
+grid-template-columns:
+repeat(auto-fit,minmax(250px,1fr));
+gap:15px;
+margin-top:15px;
 }
 
 .card{
 display:block;
-background:#fff;
-border-radius:30px;
-padding:50px 30px;
-margin-bottom:25px;
+background:white;
+padding:18px;
+border-radius:12px;
 text-decoration:none;
-text-align:center;
-box-shadow:0 4px 20px rgba(0,0,0,.08);
+color:#222;
+font-weight:bold;
+box-shadow:0 2px 10px rgba(0,0,0,.08);
 transition:.3s;
 }
 
@@ -39,140 +61,185 @@ transition:.3s;
 transform:translateY(-3px);
 }
 
-.icon{
-font-size:60px;
-margin-bottom:15px;
-}
-
-.title{
-font-size:38px;
-font-weight:bold;
-color:#d63384;
-margin-bottom:10px;
-}
-
-.desc{
-font-size:16px;
-color:#666;
-}
 </style>
+
 </head>
 
 <body>
 
 <div class="container">
 
-<a href="women.html" class="card">
+<h1>
+📊 الحاسبات الذكية
+</h1>
 
-<div class="icon">🌸</div>
-
-<div class="title">
-الحاسبات النسائية
+<div class="section">
+💰 الاستثمار والادخار
 </div>
 
-<div class="desc">
-الدورة الشهرية والحمل والتبويض والخصوبة والطفل
-</div>
+<div class="grid">
 
+<a class="card" href="الادخار.html">
+💰 الادخار
 </a>
 
-<a href="القرض.html" class="card">
-
-<div class="icon">💰</div>
-
-<div class="title">
-الحاسبات المالية
-</div>
-
-<div class="desc">
-القروض والادخار والزكاة والديون
-</div>
-
+<a class="card" href="الاستثمار الشهري.html">
+📈 الاستثمار الشهري
 </a>
 
-<a href="#" class="card">
-
-<div class="icon">🏦</div>
-
-<div class="title">
-الحاسبات البنكية
-</div>
-
-<div class="desc">
-التمويل الشخصي والعقاري والبنكي
-</div>
-
+<a class="card" href="العائد على الاستثمار.html">
+📊 العائد على الاستثمار
 </a>
 
-<a href="#" class="card">
-
-<div class="icon">📈</div>
-
-<div class="title">
-الحاسبات الاستثمارية
-</div>
-
-<div class="desc">
-الفائدة المركبة والأسهم والذهب
-</div>
-
+<a class="card" href="العائد الايجاري.html">
+🏠 العائد الإيجاري
 </a>
 
-<a href="#" class="card">
-
-<div class="icon">🏠</div>
-
-<div class="title">
-الحاسبات العقارية
-</div>
-
-<div class="desc">
-العائد الإيجاري وتكلفة البناء
-</div>
-
+<a class="card" href="الفائدة المركبة.html">
+📈 الفائدة المركبة
 </a>
 
-<a href="#" class="card">
-
-<div class="icon">🚗</div>
-
-<div class="title">
-حاسبات السيارات
-</div>
-
-<div class="desc">
-استهلاك الوقود وتمويل السيارات
-</div>
-
+<a class="card" href="الأسهم.html">
+📉 الأسهم
 </a>
 
-<a href="#" class="card">
-
-<div class="icon">⚕️</div>
-
-<div class="title">
-الحاسبات الصحية
 </div>
 
-<div class="desc">
-مؤشر كتلة الجسم والسعرات الحرارية
+<div class="section">
+🏠 العقار والبناء
 </div>
 
+<div class="grid">
+
+<a class="card" href="التمويل العقاري.html">
+🏡 التمويل العقاري
 </a>
 
-<a href="#" class="card">
-
-<div class="icon">🎓</div>
-
-<div class="title">
-الحاسبات التعليمية
-</div>
-
-<div class="desc">
-المعدل التراكمي والنسبة الموزونة
-</div>
-
+<a class="card" href="مساحة الأرض.html">
+📐 مساحة الأرض
 </a>
+
+<a class="card" href="بناء منزل.html">
+🏗️ بناء منزل
+</a>
+
+<a class="card" href="تكلفة البناء.html">
+💵 تكلفة البناء
+</a>
+
+</div>
+
+<div class="section">
+🚗 السيارات والنقل
+</div>
+
+<div class="grid">
+
+<a class="card" href="السيارة.html">
+🚗 تكلفة السيارة
+</a>
+
+<a class="card" href="استهلاك الوقود.html">
+⛽ استهلاك الوقود
+</a>
+
+<a class="card" href="تمويل السيارات.html">
+🚙 تمويل السيارات
+</a>
+
+</div>
+
+<div class="section">
+🪙 الذهب والزكاة
+</div>
+
+<div class="grid">
+
+<a class="card" href="الذهب.html">
+🪙 الذهب
+</a>
+
+<a class="card" href="الزكاة.html">
+☪️ الزكاة
+</a>
+
+<a class="card" href="حاسبة الزكاة.html">
+💰 حاسبة الزكاة
+</a>
+
+</div>
+
+<div class="section">
+📋 الإدارة المالية
+</div>
+
+<div class="grid">
+
+<a class="card" href="صافي الثروة.html">
+💎 صافي الثروة
+</a>
+
+<a class="card" href="المصاريف المنزلية.html">
+🏠 المصاريف المنزلية
+</a>
+
+<a class="card" href="القرض.html">
+🏦 القرض
+</a>
+
+<a class="card" href="سداد الديون.html">
+📉 سداد الديون
+</a>
+
+</div>
+
+<div class="section">
+❤️ الصحة والحياة
+</div>
+
+<div class="grid">
+
+<a class="card" href="ideal-weight.html">
+⚖️ الوزن المثالي
+</a>
+
+<a class="card" href="نسبة الدهون.html">
+🔥 نسبة الدهون
+</a>
+
+<a class="card" href="حاسبة مؤشر كتلة الجسم.html">
+📏 مؤشر كتلة الجسم
+</a>
+
+<a class="card" href="احتياج الماء.html">
+💧 احتياج الماء
+</a>
+
+<a class="card" href="السعرات الحرارية.html">
+🍎 السعرات الحرارية
+</a>
+
+<a class="card" href="الحمل.html">
+🤰 الحمل
+</a>
+
+<a class="card" href="حاسبة نمو الجنين.html">
+👶 نمو الجنين
+</a>
+
+<a class="card" href="حاسبة التبويض.html">
+🗓️ التبويض
+</a>
+
+<a class="card" href="حاسبة عمر الطفل.html">
+🧒 عمر الطفل
+</a>
+
+<a class="card" href="الخصوبة.html">
+❤️ الخصوبة
+</a>
+
+</div>
 
 </div>
 
