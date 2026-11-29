@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة تكلفة امتلاك السيارة</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+margin:0;
+padding:20px;
+background:#eef8ff;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e53935;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+z-index:999;
+}
+
+.box{
+max-width:950px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+color:white;
+background:#1565c0;
+}
+
+button:hover{
+opacity:.95;
+}
+
+.pdfBtn{
+background:#ef6c00;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#666;
+}
+
+.infoBox{
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+border:1px solid #ffeeba;
+border-radius:12px;
+line-height:1.8;
+color:#856404;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e3f2fd;
+border-radius:12px;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#1565c0;
+margin-top:8px;
+}
+
+.chartCard{
+padding:15px;
+margin-top:15px;
+background:white;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#chartContainer{
+display:none;
+}
+
+#carChart,
+#carPieChart{
+max-height:420px;
+margin-top:20px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+margin:0;
+padding:0;
+}
+
+@media(prefers-color-scheme:dark){
+
+body{
+background:#121212;
+}
+
+.box,
+.chartCard,
+.resultCard{
+background:#202124;
+color:#eee;
+}
+
+.resultTitle{
+color:#ccc;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+padding:10px;
+}
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+#carChart,
+#carPieChart{
+max-height:280px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>
+🚗 حاسبة تكلفة امتلاك السيارة
+</h2>
+
+<div class="infoBox">
+
+✅ القسط الشهري
+
+✅ الوقود
+
+✅ التأمين
+
+✅ الصيانة
+
+✅ الاستهلاك
+
+✅ تكلفة الكيلومتر
+
+✅ إجمالي تكلفة التملك
+
+</div>
+
+<label>
+سعر السيارة
+</label>
+
+<input
+type="number"
+id="carPrice">
+
+<label>
+الدفعة الأولى
+</label>
+
+<input
+type="number"
+id="downPayment"
+value="0">
+
+<label>
+نسبة الفائدة السنوية (%)
+</label>
+
+<input
+type="number"
+id="interestRate"
+step="0.01">
+
+<label>
+مدة التمويل (بالسنوات)
+</label>
+
+<input
+type="number"
+id="years">
+
+<label>
+تكلفة الوقود الشهرية
+</label>
+
+<input
+type="number"
+id="monthlyFuel">
+
+<label>
+التأمين السنوي
+</label>
+
+<input
+type="number"
+id="annualInsurance">
+
+<label>
+الصيانة السنوية
+</label>
+
+<input
+type="number"
+id="annualMaintenance">
+
+<label>
+نسبة الاستهلاك السنوي (%)
+</label>
+
+<input
+type="number"
+id="depreciationRate"
+value="10">
+
+<label>
+المسافة السنوية (كم)
+</label>
+
+<input
+type="number"
+id="annualKilometers">
+
+<button onclick="calculateCarCost()">
+
+🚗 احسب تكلفة التملك
+
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إظهار / إخفاء الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+class="pdfBtn"
+onclick="exportPDF()">
+
+📄 تصدير PDF
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas
+id="carChart">
+</canvas>
+
+<canvas
+id="carPieChart">
+</canvas>
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+const fields=[
+
+"carPrice",
+"downPayment",
+"interestRate",
+"years",
+"monthlyFuel",
+"annualInsurance",
+"annualMaintenance",
+"depreciationRate",
+"annualKilometers"
+
+];
+
+fields.forEach(function(field){
+
+const value=
+localStorage.getItem(
+"car_" + field
+);
+
+if(value!==null){
+
+document.getElementById(
+field
+).value=value;
+
+}
+
+});
+
+const savedResult=
+localStorage.getItem(
+"car_result"
+);
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display=
+"block";
+
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display=
+"none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=
+message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function toggleChart(){
+
+const chart=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+chart.style.display==="none"
+){
+
+chart.style.display=
+"block";
+
+}else{
+
+chart.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+if(
+!window.carChartInstance
+){
+
+showNotification(
+"⚠️ احسب النتائج أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+document.getElementById(
+"carChart"
+);
+
+const link=
+document.createElement(
+"a"
+);
+
+link.download=
+"car-cost-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function exportPDF(){
+
+const result=
+document.getElementById(
+"result"
+);
+
+if(
+result.innerText.trim()===""
+){
+
+showNotification(
+"⚠️ لا توجد نتائج للتصدير"
+);
+
+return;
+
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf=
+new jsPDF();
+
+pdf.setFontSize(
+16
+);
+
+pdf.text(
+"Car Ownership Report",
+20,
+20
+);
+
+const lines=
+pdf.splitTextToSize(
+result.innerText,
+170
+);
+
+pdf.text(
+lines,
+20,
+40
+);
+
+pdf.save(
+"car-report.pdf"
+);
+
+showNotification(
+"✅ تم إنشاء ملف PDF"
+);
+
+}
+
+function clearSaved(){
+
+const keys=[
+
+"carPrice",
+"downPayment",
+"interestRate",
+"years",
+"monthlyFuel",
+"annualInsurance",
+"annualMaintenance",
+"depreciationRate",
+"annualKilometers"
+
+];
+
+keys.forEach(function(key){
+
+localStorage.removeItem(
+"car_" + key
+);
+
+});
+
+localStorage.removeItem(
+"car_result"
+);
+
+document.getElementById(
+"carPrice"
+).value="";
+
+document.getElementById(
+"downPayment"
+).value="0";
+
+document.getElementById(
+"interestRate"
+).value="";
+
+document.getElementById(
+"years"
+).value="";
+
+document.getElementById(
+"monthlyFuel"
+).value="";
+
+document.getElementById(
+"annualInsurance"
+).value="";
+
+document.getElementById(
+"annualMaintenance"
+).value="";
+
+document.getElementById(
+"depreciationRate"
+).value="10";
+
+document.getElementById(
+"annualKilometers"
+).value="";
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display=
+"none";
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"none";
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateCarCost(){
+
+const carPrice=
+parseFloat(
+document.getElementById(
+"carPrice"
+).value
+);
+
+const downPayment=
+parseFloat(
+document.getElementById(
+"downPayment"
+).value
+) || 0;
+
+const interestRate=
+parseFloat(
+document.getElementById(
+"interestRate"
+).value
+);
+
+const years=
+parseFloat(
+document.getElementById(
+"years"
+).value
+);
+
+const monthlyFuel=
+parseFloat(
+document.getElementById(
+"monthlyFuel"
+).value
+) || 0;
+
+const annualInsurance=
+parseFloat(
+document.getElementById(
+"annualInsurance"
+).value
+) || 0;
+
+const annualMaintenance=
+parseFloat(
+document.getElementById(
+"annualMaintenance"
+).value
+) || 0;
+
+const depreciationRate=
+parseFloat(
+document.getElementById(
+"depreciationRate"
+).value
+);
+
+const annualKilometers=
+parseFloat(
+document.getElementById(
+"annualKilometers"
+).value
+);
+
+if(
+
+isNaN(carPrice)||
+isNaN(interestRate)||
+isNaN(years)||
+isNaN(depreciationRate)||
+isNaN(annualKilometers)
+
+){
+
+showNotification(
+"⚠️ أكمل البيانات المطلوبة"
+);
+
+return;
+
+}
+
+if(
+carPrice <= 0
+){
+
+showNotification(
+"⚠️ سعر السيارة غير صحيح"
+);
+
+return;
+
+}
+
+if(
+downPayment < 0
+){
+
+showNotification(
+"⚠️ الدفعة الأولى غير صحيحة"
+);
+
+return;
+
+}
+
+if(
+downPayment >= carPrice
+){
+
+showNotification(
+"⚠️ الدفعة الأولى يجب أن تكون أقل من سعر السيارة"
+);
+
+return;
+
+}
+
+if(
+years <= 0
+){
+
+showNotification(
+"⚠️ مدة الاستخدام غير صحيحة"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"car_carPrice",
+carPrice
+);
+
+localStorage.setItem(
+"car_downPayment",
+downPayment
+);
+
+localStorage.setItem(
+"car_interestRate",
+interestRate
+);
+
+localStorage.setItem(
+"car_years",
+years
+);
+
+localStorage.setItem(
+"car_monthlyFuel",
+monthlyFuel
+);
+
+localStorage.setItem(
+"car_annualInsurance",
+annualInsurance
+);
+
+localStorage.setItem(
+"car_annualMaintenance",
+annualMaintenance
+);
+
+localStorage.setItem(
+"car_depreciationRate",
+depreciationRate
+);
+
+localStorage.setItem(
+"car_annualKilometers",
+annualKilometers
+);
+  
+// مبلغ التمويل
+
+const loanAmount =
+carPrice - downPayment;
+
+// عدد الأشهر
+
+const totalMonths =
+years * 12;
+
+// الفائدة الشهرية
+
+const monthlyRate =
+(interestRate / 100) / 12;
+
+// القسط الشهري
+
+let monthlyPayment = 0;
+
+if(monthlyRate === 0){
+
+monthlyPayment =
+loanAmount / totalMonths;
+
+}else{
+
+monthlyPayment =
+
+loanAmount *
+
+(
+monthlyRate *
+Math.pow(
+1 + monthlyRate,
+totalMonths
+)
+)
+
+/
+
+(
+Math.pow(
+1 + monthlyRate,
+totalMonths
+)
+- 1
+);
+
+}
+
+// الوقود
+
+const totalFuel =
+monthlyFuel *
+12 *
+years;
+
+// التأمين
+
+const totalInsurance =
+annualInsurance *
+years;
+
+// الصيانة
+
+const totalMaintenance =
+annualMaintenance *
+years;
+
+// الاستهلاك المركب
+
+const remainingValue =
+
+carPrice *
+
+Math.pow(
+
+1 -
+(depreciationRate / 100),
+
+years
+
+);
+
+const depreciationLoss =
+
+carPrice -
+remainingValue;
+
+// إجمالي التمويل المدفوع
+
+const totalFinancePayments =
+monthlyPayment *
+totalMonths;
+
+// إجمالي تكلفة التملك
+
+const totalOwnershipCost =
+
+downPayment +
+totalFinancePayments +
+totalFuel +
+totalInsurance +
+totalMaintenance +
+depreciationLoss;
+
+// إجمالي الكيلومترات
+
+const totalKilometers =
+annualKilometers *
+years;
+
+// تكلفة الكيلومتر
+
+const costPerKm =
+
+totalKilometers > 0
+?
+totalOwnershipCost /
+totalKilometers
+:
+0;
+
+// التكلفة الشهرية الحقيقية
+
+const actualMonthlyCost =
+totalOwnershipCost /
+totalMonths;
+
+// تصنيف التكلفة
+
+let ownershipLevel =
+"اقتصادية";
+
+if(actualMonthlyCost > 2000){
+
+ownershipLevel =
+"متوسطة";
+
+}
+
+if(actualMonthlyCost > 4000){
+
+ownershipLevel =
+"مرتفعة";
+
+}
+
+// النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🏦 مبلغ التمويل
+</div>
+
+<div class="resultValue">
+${loanAmount.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+💳 القسط الشهري
+</div>
+
+<div class="resultValue">
+${monthlyPayment.toFixed(2)}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+⛽ إجمالي الوقود
+</div>
+
+<div class="resultValue">
+${totalFuel.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🛡️ إجمالي التأمين
+</div>
+
+<div class="resultValue">
+${totalInsurance.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🔧 إجمالي الصيانة
+</div>
+
+<div class="resultValue">
+${totalMaintenance.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+📉 خسارة الاستهلاك
+</div>
+
+<div class="resultValue">
+${depreciationLoss.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🚘 القيمة المتبقية للسيارة
+</div>
+
+<div class="resultValue">
+${remainingValue.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🚗 تكلفة الكيلومتر
+</div>
+
+<div class="resultValue">
+${costPerKm.toFixed(2)}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+💰 إجمالي تكلفة التملك
+</div>
+
+<div class="resultValue">
+${totalOwnershipCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+📅 التكلفة الشهرية الحقيقية
+</div>
+
+<div class="resultValue">
+${actualMonthlyCost.toFixed(2)}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🏆 مستوى التكلفة
+</div>
+
+<div class="resultValue">
+${ownershipLevel}
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"car_result",
+result.innerHTML
+);
+
+// إظهار الرسوم
+
+document.getElementById(
+"chartContainer"
+).style.display =
+"block";
+
+// الرسم العمودي
+
+const ctx =
+document.getElementById(
+"carChart"
+);
+
+if(window.carChartInstance){
+
+window.carChartInstance.destroy();
+
+}
+
+window.carChartInstance =
+new Chart(ctx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"وقود",
+"تأمين",
+"صيانة",
+"استهلاك"
+
+],
+
+datasets:[{
+
+data:[
+
+totalFuel,
+totalInsurance,
+totalMaintenance,
+depreciationLoss
+
+],
+
+backgroundColor:[
+
+"#ef6c00",
+"#1565c0",
+"#2e7d32",
+"#c62828"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+
+y:{
+beginAtZero:true
+}
+
+}
+
+}
+
+});
+
+// الرسم الدائري
+
+const pieCtx =
+document.getElementById(
+"carPieChart"
+);
+
+if(window.carPieChartInstance){
+
+window.carPieChartInstance.destroy();
+
+}
+
+window.carPieChartInstance =
+new Chart(pieCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"وقود",
+"تأمين",
+"صيانة",
+"استهلاك"
+
+],
+
+datasets:[{
+
+data:[
+
+totalFuel,
+totalInsurance,
+totalMaintenance,
+depreciationLoss
+
+],
+
+backgroundColor:[
+
+"#ef6c00",
+"#1565c0",
+"#2e7d32",
+"#c62828"
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+showNotification(
+"✅ تم حساب تكلفة التملك بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
