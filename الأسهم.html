@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الأسهم الاحترافية</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:700px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px #ddd;
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#1565c0;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e3f2fd;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>📈 حاسبة الأسهم</h2>
+
+<label>عدد الأسهم</label>
+<input type="number" id="shares">
+
+<label>سعر الشراء للسهم</label>
+<input type="number" id="buyPrice">
+
+<label>السعر الحالي للسهم</label>
+<input type="number" id="currentPrice">
+
+<label>عمولة الشراء (ريال)</label>
+<input type="number" id="buyFee" value="0">
+
+<label>عمولة البيع (ريال)</label>
+<input type="number" id="sellFee" value="0">
+
+<button onclick="calculateStock()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+
+</div>
+<script>
+
+window.onload=function(){
+
+const shares=
+localStorage.getItem("stock_shares");
+
+const buyPrice=
+localStorage.getItem("stock_buyPrice");
+
+const currentPrice=
+localStorage.getItem("stock_currentPrice");
+
+const buyFee=
+localStorage.getItem("stock_buyFee");
+
+const sellFee=
+localStorage.getItem("stock_sellFee");
+
+const savedResult=
+localStorage.getItem("stock_result");
+
+if(shares)
+document.getElementById("shares").value=
+shares;
+
+if(buyPrice)
+document.getElementById("buyPrice").value=
+buyPrice;
+
+if(currentPrice)
+document.getElementById("currentPrice").value=
+currentPrice;
+
+if(buyFee)
+document.getElementById("buyFee").value=
+buyFee;
+
+if(sellFee)
+document.getElementById("sellFee").value=
+sellFee;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function clearSaved(){
+
+localStorage.removeItem("stock_shares");
+localStorage.removeItem("stock_buyPrice");
+localStorage.removeItem("stock_currentPrice");
+localStorage.removeItem("stock_buyFee");
+localStorage.removeItem("stock_sellFee");
+localStorage.removeItem("stock_result");
+
+document.getElementById("shares").value="";
+document.getElementById("buyPrice").value="";
+document.getElementById("currentPrice").value="";
+document.getElementById("buyFee").value="0";
+document.getElementById("sellFee").value="0";
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+alert("تم حذف البيانات المحفوظة");
+
+}
+
+function calculateStock(){
+
+const shares=
+parseFloat(
+document.getElementById("shares").value
+);
+
+const buyPrice=
+parseFloat(
+document.getElementById("buyPrice").value
+);
+
+const currentPrice=
+parseFloat(
+document.getElementById("currentPrice").value
+);
+
+const buyFee=
+parseFloat(
+document.getElementById("buyFee").value
+) || 0;
+
+const sellFee=
+parseFloat(
+document.getElementById("sellFee").value
+) || 0;
+
+if(
+isNaN(shares) ||
+isNaN(buyPrice) ||
+isNaN(currentPrice)
+){
+alert("أدخل جميع البيانات");
+return;
+}
+
+if(
+shares<=0 ||
+buyPrice<=0 ||
+currentPrice<=0
+){
+alert("القيم يجب أن تكون أكبر من صفر");
+return;
+}
+
+localStorage.setItem(
+"stock_shares",
+shares
+);
+
+localStorage.setItem(
+"stock_buyPrice",
+buyPrice
+);
+
+localStorage.setItem(
+"stock_currentPrice",
+currentPrice
+);
+
+localStorage.setItem(
+"stock_buyFee",
+buyFee
+);
+
+localStorage.setItem(
+"stock_sellFee",
+sellFee
+);
+  const purchaseCost =
+(shares * buyPrice) + buyFee;
+
+const currentValue =
+(shares * currentPrice);
+
+const sellingValue =
+currentValue - sellFee;
+
+const netProfit =
+sellingValue - purchaseCost;
+
+const percent =
+(netProfit / purchaseCost) * 100;
+
+const result =
+document.getElementById('result');
+
+result.style.display='block';
+
+result.innerHTML=`
+
+📊 عدد الأسهم
+
+<br><br>
+
+${shares}
+
+<br><br>
+
+💰 تكلفة الشراء
+
+<br><br>
+
+${purchaseCost.toFixed(2)} ريال
+
+<br><br>
+
+📈 القيمة الحالية
+
+<br><br>
+
+${currentValue.toFixed(2)} ريال
+
+<br><br>
+
+💵 قيمة البيع بعد العمولة
+
+<br><br>
+
+${sellingValue.toFixed(2)} ريال
+
+<br><br>
+
+✅ الربح أو الخسارة
+
+<br><br>
+
+${netProfit.toFixed(2)} ريال
+
+<br><br>
+
+📊 نسبة العائد
+
+<br><br>
+
+${percent.toFixed(2)} %
+
+`;
+
+localStorage.setItem(
+"stock_result",
+result.innerHTML
+);
+
+}
+
+</script>
+
+</body>
+</html>
