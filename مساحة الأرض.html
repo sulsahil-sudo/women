@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة مساحة الأرض</title>
+
+<style>
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:750px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#1565c0;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e3f2fd;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>📐 حاسبة مساحة الأرض</h2>
+
+<label>الطول (متر)</label>
+<input type="number" id="length">
+
+<label>العرض (متر)</label>
+<input type="number" id="width">
+
+<label>شكل الأرض</label>
+<select id="shape">
+<option value="rectangle">مستطيلة</option>
+<option value="square">مربعة</option>
+</select>
+
+<button onclick="calculateLandArea()">
+احسب
+</button>
+
+<button class="printBtn"
+onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn"
+onclick="clearSaved()">
+🗑️ حذف البيانات المحفوظة
+</button>
+
+<div id="result"></div>
+  <script>
+
+window.onload=function(){
+
+const length=
+localStorage.getItem("land_length");
+
+const width=
+localStorage.getItem("land_width");
+
+const shape=
+localStorage.getItem("land_shape");
+
+const savedResult=
+localStorage.getItem("land_result");
+
+if(length)
+document.getElementById("length").value=
+length;
+
+if(width)
+document.getElementById("width").value=
+width;
+
+if(shape)
+document.getElementById("shape").value=
+shape;
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function clearSaved(){
+
+localStorage.removeItem("land_length");
+localStorage.removeItem("land_width");
+localStorage.removeItem("land_shape");
+localStorage.removeItem("land_result");
+
+document.getElementById("length").value="";
+document.getElementById("width").value="";
+document.getElementById("shape").value="rectangle";
+
+document.getElementById("result").innerHTML="";
+document.getElementById("result").style.display="none";
+
+alert("تم حذف البيانات المحفوظة");
+
+}
+
+function calculateLandArea(){
+
+const length=
+parseFloat(
+document.getElementById("length").value
+);
+
+const width=
+parseFloat(
+document.getElementById("width").value
+);
+
+const shape=
+document.getElementById("shape").value;
+
+if(
+isNaN(length)||
+isNaN(width)
+){
+alert("أدخل جميع البيانات المطلوبة");
+return;
+}
+
+if(length<=0){
+alert("الطول يجب أن يكون أكبر من صفر");
+return;
+}
+
+if(width<=0){
+alert("العرض يجب أن يكون أكبر من صفر");
+return;
+}
+
+if(length>100000){
+alert("الطول كبير بشكل غير منطقي");
+return;
+}
+
+if(width>100000){
+alert("العرض كبير بشكل غير منطقي");
+return;
+}
+
+const allowedShapes=[
+"rectangle",
+"square"
+];
+
+if(
+!allowedShapes.includes(shape)
+){
+alert("نوع الشكل غير صحيح");
+return;
+}
+
+if(
+shape==="square" &&
+length!==width
+){
+alert(
+"في الأرض المربعة يجب أن يكون الطول مساوياً للعرض"
+);
+return;
+}
+
+localStorage.setItem(
+"land_length",
+length
+);
+
+localStorage.setItem(
+"land_width",
+width
+);
+
+localStorage.setItem(
+"land_shape",
+shape
+);
+  let area;
+
+// حساب المساحة
+
+if(shape === "square"){
+
+area = length * width;
+
+}else{
+
+area = length * width;
+
+}
+
+// التحويلات
+
+const hectares =
+area / 10000;
+
+const squareKilometers =
+area / 1000000;
+
+const acres =
+area / 4046.86;
+
+const feddans =
+area / 4200;
+
+// عرض النتائج
+
+const result =
+document.getElementById("result");
+
+result.style.display = "block";
+
+result.innerHTML = `
+
+📐 مساحة الأرض
+
+<br><br>
+
+${area.toFixed(2)} م²
+
+<br><br>
+
+🌾 المساحة بالهكتار
+
+<br><br>
+
+${hectares.toFixed(4)} هكتار
+
+<br><br>
+
+🗺️ المساحة بالكيلومتر المربع
+
+<br><br>
+
+${squareKilometers.toFixed(6)} كم²
+
+<br><br>
+
+🏞️ المساحة بالفدان
+
+<br><br>
+
+${feddans.toFixed(4)} فدان
+
+<br><br>
+
+📏 المساحة بالأكر
+
+<br><br>
+
+${acres.toFixed(4)} أكر
+
+`;
+
+// حفظ النتائج
+
+localStorage.setItem(
+"land_result",
+result.innerHTML
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
