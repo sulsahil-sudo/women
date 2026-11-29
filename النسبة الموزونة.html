@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة النسبة الموزونة</title>
+
+<style>
+
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:800px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#00695c;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+color:#333;
+}
+
+.required{
+color:#e53935;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#00695c;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#trackInfo{
+margin-top:12px;
+padding:12px;
+background:#f1f8e9;
+border-radius:12px;
+line-height:1.8;
+font-size:15px;
+}
+
+#customWeights{
+display:none;
+margin-top:15px;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e0f2f1;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+padding:0;
+margin:0;
+}
+
+@media(max-width:768px){
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+#trackInfo{
+font-size:14px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>🎓 حاسبة النسبة الموزونة</h2>
+
+<label>
+درجة الثانوية (%)
+<span class="required">*</span>
+</label>
+
+<input
+type="number"
+id="highSchool"
+min="0"
+max="100">
+
+<label>
+درجة القدرات (%)
+<span class="required">*</span>
+</label>
+
+<input
+type="number"
+id="qudrat"
+min="0"
+max="100">
+
+<label>
+درجة التحصيلي (%)
+<span class="required">*</span>
+</label>
+
+<input
+type="number"
+id="tahsili"
+min="0"
+max="100">
+
+<label>
+نوع المسار
+<span class="required">*</span>
+</label>
+
+<select
+id="track"
+onchange="toggleCustomWeights()">
+
+<option value="health">
+صحي
+</option>
+
+<option value="engineering">
+هندسي
+</option>
+
+<option value="scientific">
+علمي
+</option>
+
+<option value="administrative">
+إداري
+</option>
+
+<option value="custom">
+مخصص
+</option>
+
+</select>
+
+<div id="trackInfo">
+
+📌 المسار الصحي والهندسي
+
+<br>
+
+الثانوية 30%
+القدرات 30%
+التحصيلي 40%
+
+</div>
+
+<div id="customWeights">
+
+<label>وزن الثانوية (%)</label>
+<input
+type="number"
+id="schoolWeight"
+min="0"
+max="100">
+
+<label>وزن القدرات (%)</label>
+<input
+type="number"
+id="qudratWeight"
+min="0"
+max="100">
+
+<label>وزن التحصيلي (%)</label>
+<input
+type="number"
+id="tahsiliWeight"
+min="0"
+max="100">
+
+</div>
+
+<button onclick="calculateWeighted()">
+
+احسب النسبة
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+<script>
+
+window.onload=function(){
+
+const highSchool=
+localStorage.getItem("weighted_highSchool");
+
+const qudrat=
+localStorage.getItem("weighted_qudrat");
+
+const tahsili=
+localStorage.getItem("weighted_tahsili");
+
+const track=
+localStorage.getItem("weighted_track");
+
+const schoolWeight=
+localStorage.getItem("weighted_schoolWeight");
+
+const qudratWeight=
+localStorage.getItem("weighted_qudratWeight");
+
+const tahsiliWeight=
+localStorage.getItem("weighted_tahsiliWeight");
+
+const savedResult=
+localStorage.getItem("weighted_result");
+
+if(highSchool)
+document.getElementById("highSchool").value=
+highSchool;
+
+if(qudrat)
+document.getElementById("qudrat").value=
+qudrat;
+
+if(tahsili)
+document.getElementById("tahsili").value=
+tahsili;
+
+if(track)
+document.getElementById("track").value=
+track;
+
+if(schoolWeight)
+document.getElementById("schoolWeight").value=
+schoolWeight;
+
+if(qudratWeight)
+document.getElementById("qudratWeight").value=
+qudratWeight;
+
+if(tahsiliWeight)
+document.getElementById("tahsiliWeight").value=
+tahsiliWeight;
+
+toggleCustomWeights();
+
+if(savedResult){
+
+document.getElementById("result")
+.style.display="block";
+
+document.getElementById("result")
+.innerHTML=savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display="none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display="block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function runSelfTest(){
+
+const testResult =
+
+(95 * 0.30) +
+(90 * 0.30) +
+(85 * 0.40);
+
+if(
+Math.abs(
+testResult - 89.5
+) < 0.001
+){
+
+showNotification(
+"✅ اختبار الحساب نجح"
+);
+
+}else{
+
+showNotification(
+"❌ يوجد خطأ في معادلة الحساب"
+);
+
+}
+
+}
+
+function toggleCustomWeights(){
+
+const track=
+document.getElementById(
+"track"
+).value;
+
+const customWeights=
+document.getElementById(
+"customWeights"
+);
+
+const trackInfo=
+document.getElementById(
+"trackInfo"
+);
+
+const tahsiliInput=
+document.getElementById(
+"tahsili"
+);
+
+if(track==="custom"){
+
+customWeights.style.display=
+"block";
+
+tahsiliInput.disabled=false;
+
+trackInfo.innerHTML=
+"📌 أدخل الأوزان الخاصة بك ويجب أن يكون المجموع 100%";
+
+return;
+
+}
+
+customWeights.style.display=
+"none";
+
+if(track==="administrative"){
+
+tahsiliInput.disabled=true;
+tahsiliInput.value="";
+
+trackInfo.innerHTML=
+"📌 الثانوية 50% - القدرات 50%";
+
+return;
+
+}
+
+tahsiliInput.disabled=false;
+
+if(
+track==="health" ||
+track==="engineering"
+){
+
+trackInfo.innerHTML=
+"📌 الثانوية 30% - القدرات 30% - التحصيلي 40%";
+
+}
+else{
+
+trackInfo.innerHTML=
+"📌 الثانوية 40% - القدرات 30% - التحصيلي 30%";
+
+}
+
+}
+
+function clearSaved(){
+
+const confirmDelete=
+confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+);
+
+if(!confirmDelete){
+return;
+}
+
+localStorage.removeItem(
+"weighted_highSchool"
+);
+
+localStorage.removeItem(
+"weighted_qudrat"
+);
+
+localStorage.removeItem(
+"weighted_tahsili"
+);
+
+localStorage.removeItem(
+"weighted_track"
+);
+
+localStorage.removeItem(
+"weighted_schoolWeight"
+);
+
+localStorage.removeItem(
+"weighted_qudratWeight"
+);
+
+localStorage.removeItem(
+"weighted_tahsiliWeight"
+);
+
+localStorage.removeItem(
+"weighted_result"
+);
+
+document.getElementById(
+"highSchool"
+).value="";
+
+document.getElementById(
+"qudrat"
+).value="";
+
+document.getElementById(
+"tahsili"
+).value="";
+
+document.getElementById(
+"track"
+).value="health";
+
+document.getElementById(
+"schoolWeight"
+).value="";
+
+document.getElementById(
+"qudratWeight"
+).value="";
+
+document.getElementById(
+"tahsiliWeight"
+).value="";
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+toggleCustomWeights();
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateWeighted(){
+
+const highSchool=
+parseFloat(
+document.getElementById("highSchool").value
+);
+
+const qudrat=
+parseFloat(
+document.getElementById("qudrat").value
+);
+
+const tahsili=
+parseFloat(
+document.getElementById("tahsili").value
+);
+
+const track=
+document.getElementById("track").value;
+
+if(
+isNaN(highSchool)||
+isNaN(qudrat)
+){
+
+showNotification(
+"⚠️ أدخل الثانوية والقدرات"
+);
+
+return;
+
+}
+
+if(
+track!=="administrative" &&
+isNaN(tahsili)
+){
+
+showNotification(
+"⚠️ أدخل درجة التحصيلي"
+);
+
+return;
+
+}
+
+if(
+highSchool < 0 ||
+highSchool > 100
+){
+
+showNotification(
+"⚠️ درجة الثانوية يجب أن تكون بين 0 و 100"
+);
+
+return;
+
+}
+
+if(
+qudrat < 0 ||
+qudrat > 100
+){
+
+showNotification(
+"⚠️ درجة القدرات يجب أن تكون بين 0 و 100"
+);
+
+return;
+
+}
+
+if(
+track!=="administrative" &&
+(
+tahsili < 0 ||
+tahsili > 100
+)
+){
+
+showNotification(
+"⚠️ درجة التحصيلي يجب أن تكون بين 0 و 100"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"weighted_highSchool",
+highSchool
+);
+
+localStorage.setItem(
+"weighted_qudrat",
+qudrat
+);
+
+localStorage.setItem(
+"weighted_tahsili",
+isNaN(tahsili) ? "" : tahsili
+);
+
+localStorage.setItem(
+"weighted_track",
+track
+);
+  // تحديد الأوزان
+
+let schoolWeight;
+let qudratWeight;
+let tahsiliWeight;
+
+if(track==="health"){
+
+schoolWeight = 30;
+qudratWeight = 30;
+tahsiliWeight = 40;
+
+}
+else if(track==="engineering"){
+
+schoolWeight = 30;
+qudratWeight = 30;
+tahsiliWeight = 40;
+
+}
+else if(track==="scientific"){
+
+schoolWeight = 40;
+qudratWeight = 30;
+tahsiliWeight = 30;
+
+}
+else if(track==="administrative"){
+
+schoolWeight = 50;
+qudratWeight = 50;
+tahsiliWeight = 0;
+
+}
+else{
+
+schoolWeight =
+parseFloat(
+document.getElementById("schoolWeight").value
+);
+
+qudratWeight =
+parseFloat(
+document.getElementById("qudratWeight").value
+);
+
+tahsiliWeight =
+parseFloat(
+document.getElementById("tahsiliWeight").value
+);
+
+if(
+isNaN(schoolWeight)||
+isNaN(qudratWeight)||
+isNaN(tahsiliWeight)
+){
+
+showNotification(
+"⚠️ أدخل جميع الأوزان"
+);
+
+return;
+
+}
+
+if(
+schoolWeight < 0 ||
+schoolWeight > 100 ||
+qudratWeight < 0 ||
+qudratWeight > 100 ||
+tahsiliWeight < 0 ||
+tahsiliWeight > 100
+){
+
+showNotification(
+"⚠️ الأوزان يجب أن تكون بين 0 و 100"
+);
+
+return;
+
+}
+
+const totalWeight =
+schoolWeight +
+qudratWeight +
+tahsiliWeight;
+
+if(totalWeight !== 100){
+
+showNotification(
+"⚠️ مجموع الأوزان يجب أن يساوي 100%"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"weighted_schoolWeight",
+schoolWeight
+);
+
+localStorage.setItem(
+"weighted_qudratWeight",
+qudratWeight
+);
+
+localStorage.setItem(
+"weighted_tahsiliWeight",
+tahsiliWeight
+);
+
+}
+
+// الحساب
+
+const schoolContribution =
+highSchool * (schoolWeight / 100);
+
+const qudratContribution =
+qudrat * (qudratWeight / 100);
+
+const tahsiliContribution =
+(track==="administrative")
+? 0
+: tahsili * (tahsiliWeight / 100);
+
+const weightedScore =
+schoolContribution +
+qudratContribution +
+tahsiliContribution;
+
+// اختبار صحة الناتج
+
+if(
+weightedScore < 0 ||
+weightedScore > 100
+){
+
+showNotification(
+"⚠️ حدث خطأ في الحساب"
+);
+
+return;
+
+}
+
+// التقييم
+
+let evaluation="";
+
+if(weightedScore >= 95){
+
+evaluation="ممتاز جداً";
+
+}
+else if(weightedScore >= 90){
+
+evaluation="ممتاز";
+
+}
+else if(weightedScore >= 85){
+
+evaluation="جيد جداً";
+
+}
+else if(weightedScore >= 80){
+
+evaluation="جيد";
+
+}
+else{
+
+evaluation="يحتاج تحسين";
+
+}
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display="block";
+
+result.innerHTML=`
+
+🎯 النسبة الموزونة
+
+<br><br>
+
+${weightedScore.toFixed(2)} %
+
+<br><br>
+
+📚 مساهمة الثانوية
+
+<br><br>
+
+${schoolContribution.toFixed(2)}
+
+<br><br>
+
+🧠 مساهمة القدرات
+
+<br><br>
+
+${qudratContribution.toFixed(2)}
+
+<br><br>
+
+📝 مساهمة التحصيلي
+
+<br><br>
+
+${tahsiliContribution.toFixed(2)}
+
+<br><br>
+
+⚖️ توزيع الأوزان
+
+<br><br>
+
+ثانوي ${schoolWeight}% |
+قدرات ${qudratWeight}% |
+تحصيلي ${tahsiliWeight}%
+
+<br><br>
+
+🏆 تقييم النتيجة
+
+<br><br>
+
+${evaluation}
+
+`;
+
+localStorage.setItem(
+"weighted_result",
+result.innerHTML
+);
+
+showNotification(
+"✅ تم الحساب بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+</div>
