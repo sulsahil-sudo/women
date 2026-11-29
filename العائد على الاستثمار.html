@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة العائد على الاستثمار</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+margin:0;
+padding:20px;
+background:#eef8ff;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e53935;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+z-index:999;
+}
+
+.box{
+max-width:900px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#2e7d32;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+color:white;
+background:#2e7d32;
+}
+
+button:hover{
+opacity:.95;
+}
+
+.realRoiBtn{
+background:#ef6c00;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+.infoBox{
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+border:1px solid #ffeeba;
+border-radius:12px;
+color:#856404;
+line-height:1.8;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+border-radius:12px;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#2e7d32;
+margin-top:8px;
+}
+
+.chartCard{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#chartContainer{
+display:none;
+}
+
+#roiChart,
+#roiPieChart{
+max-height:420px;
+margin-top:20px;
+}
+
+.performanceScale{
+position:relative;
+display:flex;
+height:32px;
+overflow:hidden;
+border-radius:20px;
+margin-top:15px;
+}
+
+.scaleLoss{
+flex:25;
+background:#c62828;
+}
+
+.scaleWeak{
+flex:25;
+background:#ff9800;
+}
+
+.scaleGood{
+flex:25;
+background:#66bb6a;
+}
+
+.scaleExcellent{
+flex:25;
+background:#2e7d32;
+}
+
+.scaleMarker{
+position:absolute;
+top:-4px;
+width:20px;
+height:40px;
+background:#212121;
+border:2px solid #fff;
+border-radius:5px;
+transform:translateX(-50%);
+}
+
+.scaleLabels{
+display:flex;
+justify-content:space-between;
+font-size:11px;
+font-weight:bold;
+margin-top:6px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+padding:0;
+margin:0;
+width:auto;
+cursor:pointer;
+}
+
+@media(prefers-color-scheme:dark){
+
+body{
+background:#121212;
+}
+
+.box,
+.chartCard,
+.resultCard{
+background:#202124;
+color:#eee;
+}
+
+.resultTitle{
+color:#ccc;
+}
+
+.scaleMarker{
+background:#fff;
+border:2px solid #000;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+padding:10px;
+}
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+.scaleLabels{
+font-size:9px;
+}
+
+#roiChart,
+#roiPieChart{
+max-height:280px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>
+💰 حاسبة العائد على الاستثمار ROI
+</h2>
+
+<div class="infoBox">
+
+تحسب هذه الحاسبة:
+
+✅ ROI الاسمي
+
+✅ ROI الحقيقي بعد التضخم
+
+✅ CAGR
+
+✅ الربح الصافي
+
+✅ تقييم الأداء الاستثماري
+
+</div>
+
+<label>
+رأس المال المبدئي
+</label>
+
+<input
+type="number"
+id="initialInvestment">
+
+<label>
+القيمة الحالية للاستثمار
+</label>
+
+<input
+type="number"
+id="currentValue">
+
+<label>
+المساهمات الإضافية (اختياري)
+</label>
+
+<input
+type="number"
+id="additionalInvestment"
+value="0">
+
+<label>
+الرسوم والعمولات (اختياري)
+</label>
+
+<input
+type="number"
+id="fees"
+value="0">
+
+<label>
+عدد السنوات
+</label>
+
+<input
+type="number"
+id="years"
+step="0.1">
+
+<label>
+معدل التضخم السنوي (%) (اختياري)
+</label>
+
+<input
+type="number"
+id="inflation"
+value="0"
+step="0.1">
+
+<label>
+العملة
+</label>
+
+<select
+id="currency"
+onchange="saveCurrency()">
+
+<option value="SAR">ريال سعودي</option>
+<option value="USD">دولار أمريكي</option>
+<option value="AED">درهم إماراتي</option>
+<option value="KWD">دينار كويتي</option>
+<option value="QAR">ريال قطري</option>
+<option value="BHD">دينار بحريني</option>
+<option value="EUR">يورو</option>
+<option value="EGP">جنيه مصري</option>
+
+</select>
+
+<button onclick="calculateROI()">
+
+📈 احسب ROI
+
+</button>
+
+<button
+type="button"
+class="realRoiBtn"
+onclick="calculateRealROI()">
+
+📉 احسب ROI الحقيقي
+
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إظهار / إخفاء الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+onclick="resetFields()">
+
+🔄 مسح المدخلات
+
+</button>
+
+<button
+type="button"
+onclick="clearResults()">
+
+🧹 مسح النتائج
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas id="roiChart"></canvas>
+
+<canvas id="roiPieChart"></canvas>
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+const initialInvestment=
+localStorage.getItem(
+"roi_initialInvestment"
+);
+
+const currentValue=
+localStorage.getItem(
+"roi_currentValue"
+);
+
+const additionalInvestment=
+localStorage.getItem(
+"roi_additionalInvestment"
+);
+
+const fees=
+localStorage.getItem(
+"roi_fees"
+);
+
+const years=
+localStorage.getItem(
+"roi_years"
+);
+
+const inflation=
+localStorage.getItem(
+"roi_inflation"
+);
+
+const currency=
+localStorage.getItem(
+"roi_currency"
+);
+
+const savedResult=
+localStorage.getItem(
+"roi_result"
+);
+
+if(initialInvestment)
+document.getElementById(
+"initialInvestment"
+).value=initialInvestment;
+
+if(currentValue)
+document.getElementById(
+"currentValue"
+).value=currentValue;
+
+if(additionalInvestment)
+document.getElementById(
+"additionalInvestment"
+).value=additionalInvestment;
+
+if(fees)
+document.getElementById(
+"fees"
+).value=fees;
+
+if(years)
+document.getElementById(
+"years"
+).value=years;
+
+if(inflation)
+document.getElementById(
+"inflation"
+).value=inflation;
+
+if(currency)
+document.getElementById(
+"currency"
+).value=currency;
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display=
+"block";
+
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display=
+"none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function saveCurrency(){
+
+localStorage.setItem(
+
+"roi_currency",
+
+document.getElementById(
+"currency"
+).value
+
+);
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"initialInvestment"
+).value="";
+
+document.getElementById(
+"currentValue"
+).value="";
+
+document.getElementById(
+"additionalInvestment"
+).value="0";
+
+document.getElementById(
+"fees"
+).value="0";
+
+document.getElementById(
+"years"
+).value="";
+
+document.getElementById(
+"inflation"
+).value="0";
+
+document.getElementById(
+"currency"
+).value="SAR";
+
+localStorage.removeItem(
+"roi_currency"
+);
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+document.getElementById(
+"chartContainer"
+).style.display="none";
+
+localStorage.removeItem(
+"roi_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function toggleChart(){
+
+const container=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+container.style.display==="none"
+){
+
+container.style.display=
+"block";
+
+}else{
+
+container.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+if(
+!window.roiChartInstance
+){
+
+showNotification(
+"⚠️ احسب النتيجة أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+document.getElementById(
+"roiChart"
+);
+
+const link=
+document.createElement("a");
+
+link.download=
+"roi-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function clearSaved(){
+
+if(
+!confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+)
+){
+return;
+}
+
+localStorage.removeItem(
+"roi_initialInvestment"
+);
+
+localStorage.removeItem(
+"roi_currentValue"
+);
+
+localStorage.removeItem(
+"roi_additionalInvestment"
+);
+
+localStorage.removeItem(
+"roi_fees"
+);
+
+localStorage.removeItem(
+"roi_years"
+);
+
+localStorage.removeItem(
+"roi_inflation"
+);
+
+localStorage.removeItem(
+"roi_currency"
+);
+
+localStorage.removeItem(
+"roi_result"
+);
+
+resetFields();
+
+clearResults();
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateRealROI(){
+
+calculateROI();
+
+}
+
+function calculateROI(){
+
+const initialInvestment=
+parseFloat(
+document.getElementById(
+"initialInvestment"
+).value
+);
+
+const currentValue=
+parseFloat(
+document.getElementById(
+"currentValue"
+).value
+);
+
+const additionalInvestment=
+parseFloat(
+document.getElementById(
+"additionalInvestment"
+).value
+) || 0;
+
+const fees=
+parseFloat(
+document.getElementById(
+"fees"
+).value
+) || 0;
+
+const years=
+parseFloat(
+document.getElementById(
+"years"
+).value
+);
+
+const inflation=
+parseFloat(
+document.getElementById(
+"inflation"
+).value
+) || 0;
+
+const currency=
+document.getElementById(
+"currency"
+).value;
+
+if(
+isNaN(initialInvestment)||
+isNaN(currentValue)||
+isNaN(years)
+){
+
+showNotification(
+"⚠️ أكمل البيانات المطلوبة"
+);
+
+return;
+
+}
+
+if(initialInvestment<=0){
+
+showNotification(
+"⚠️ رأس المال يجب أن يكون أكبر من صفر"
+);
+
+return;
+
+}
+
+if(years<=0){
+
+showNotification(
+"⚠️ عدد السنوات غير صحيح"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"roi_initialInvestment",
+initialInvestment
+);
+
+localStorage.setItem(
+"roi_currentValue",
+currentValue
+);
+
+localStorage.setItem(
+"roi_additionalInvestment",
+additionalInvestment
+);
+
+localStorage.setItem(
+"roi_fees",
+fees
+);
+
+localStorage.setItem(
+"roi_years",
+years
+);
+
+localStorage.setItem(
+"roi_inflation",
+inflation
+);
+
+localStorage.setItem(
+"roi_currency",
+currency
+);
+  
+// إجمالي المبلغ المستثمر
+
+const totalInvestment =
+
+initialInvestment +
+additionalInvestment +
+fees;
+
+// الربح الصافي
+
+const netProfit =
+
+currentValue -
+totalInvestment;
+
+// ROI الاسمي
+
+const roiPercent =
+
+(
+netProfit /
+totalInvestment
+)
+*100;
+
+// CAGR
+
+let cagr = 0;
+
+if(
+currentValue > 0 &&
+totalInvestment > 0 &&
+years > 0
+){
+
+cagr =
+
+(
+Math.pow(
+currentValue /
+totalInvestment,
+1 / years
+)
+- 1
+)
+*100;
+
+}
+
+// ROI الحقيقي بعد التضخم
+
+const inflationFactor =
+
+Math.pow(
+1 + (inflation / 100),
+years
+);
+
+const realCurrentValue =
+
+currentValue /
+inflationFactor;
+
+const realProfit =
+
+realCurrentValue -
+totalInvestment;
+
+const realROI =
+
+(
+realProfit /
+totalInvestment
+)
+*100;
+
+// تقييم الأداء
+
+let performance = "";
+let markerPosition = 50;
+
+if(roiPercent < 0){
+
+performance="خسارة";
+
+markerPosition=10;
+
+}
+else if(roiPercent < 25){
+
+performance="ضعيف";
+
+markerPosition=35;
+
+}
+else if(roiPercent < 50){
+
+performance="جيد";
+
+markerPosition=60;
+
+}
+else if(roiPercent < 100){
+
+performance="ممتاز";
+
+markerPosition=80;
+
+}
+else{
+
+performance="استثنائي";
+
+markerPosition=95;
+
+}
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💰 إجمالي الاستثمار
+
+</div>
+
+<div class="resultValue">
+
+${totalInvestment.toLocaleString()}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💵 الربح الصافي
+
+</div>
+
+<div class="resultValue">
+
+${netProfit.toLocaleString()}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📈 ROI الاسمي
+
+</div>
+
+<div class="resultValue">
+
+${roiPercent.toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📉 ROI الحقيقي بعد التضخم
+
+</div>
+
+<div class="resultValue">
+
+${realROI.toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 أثر التضخم
+
+</div>
+
+<div class="resultValue">
+
+${(roiPercent-realROI).toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📅 CAGR
+
+</div>
+
+<div class="resultValue">
+
+${cagr.toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🏆 تقييم الأداء
+
+</div>
+
+<div class="resultValue">
+
+${performance}
+
+</div>
+
+<div class="performanceScale">
+
+<div class="scaleLoss"></div>
+
+<div class="scaleWeak"></div>
+
+<div class="scaleGood"></div>
+
+<div class="scaleExcellent"></div>
+
+<div
+class="scaleMarker"
+style="left:${markerPosition}%">
+</div>
+
+</div>
+
+<div class="scaleLabels">
+
+<span>خسارة</span>
+
+<span>ضعيف</span>
+
+<span>جيد</span>
+
+<span>ممتاز</span>
+
+<span>استثنائي</span>
+
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"roi_result",
+result.innerHTML
+);
+
+// إظهار الرسم
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"block";
+
+// الرسم العمودي
+
+const barCtx =
+document.getElementById(
+"roiChart"
+);
+
+if(
+window.roiChartInstance
+){
+
+window.roiChartInstance.destroy();
+
+}
+
+window.roiChartInstance =
+new Chart(barCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"رأس المال",
+"الأرباح",
+"القيمة النهائية"
+
+],
+
+datasets:[{
+
+data:[
+
+totalInvestment,
+netProfit,
+currentValue
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#2e7d32",
+"#ef6c00"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+y:{
+beginAtZero:true
+}
+}
+
+}
+
+});
+
+// الرسم الدائري
+
+const pieCtx =
+document.getElementById(
+"roiPieChart"
+);
+
+if(
+window.roiPieChartInstance
+){
+
+window.roiPieChartInstance
+.destroy();
+
+}
+
+window.roiPieChartInstance =
+new Chart(pieCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"رأس المال",
+"الأرباح"
+
+],
+
+datasets:[{
+
+data:[
+
+Math.max(
+totalInvestment,
+0
+),
+
+Math.max(
+netProfit,
+0
+)
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#2e7d32"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true
+
+}
+
+});
+
+showNotification(
+"✅ تم حساب العائد على الاستثمار بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+</div>
