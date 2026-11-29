@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة التضخم</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Tahoma,sans-serif;
+background:#eef8ff;
+margin:0;
+padding:20px;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e74c3c;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+}
+
+.box{
+max-width:900px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#ef6c00;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+background:#ef6c00;
+color:white;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+#currencyNotice{
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+color:#856404;
+border:1px solid #ffeeba;
+border-radius:12px;
+line-height:1.8;
+font-size:14px;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#fff3e0;
+border-radius:12px;
+line-height:2;
+font-weight:bold;
+text-align:center;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#ef6c00;
+margin-top:8px;
+}
+
+.comparisonCard{
+background:white;
+padding:15px;
+margin:15px 0;
+border-radius:12px;
+border-right:5px solid #ef6c00;
+}
+
+.nominalValue{
+color:#2e7d32;
+font-size:22px;
+font-weight:bold;
+}
+
+.realValue{
+color:#d32f2f;
+font-size:22px;
+font-weight:bold;
+}
+
+.chartCard{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#inflationChart{
+max-height:400px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+}
+
+#closeNotification{
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+cursor:pointer;
+width:auto;
+padding:0;
+margin:0;
+}
+
+@media(max-width:768px){
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>📉 حاسبة التضخم</h2>
+
+<label>المبلغ الحالي</label>
+<input
+type="number"
+id="currentAmount">
+
+<label>معدل التضخم السنوي (%)</label>
+<input
+type="number"
+id="inflationRate"
+value="3"
+step="0.1">
+
+<label>عدد السنوات</label>
+<input
+type="number"
+id="years">
+
+<label>العملة</label>
+
+<select id="currency">
+
+<option value="SAR">ريال سعودي</option>
+<option value="USD">دولار أمريكي</option>
+<option value="AED">درهم إماراتي</option>
+<option value="KWD">دينار كويتي</option>
+<option value="QAR">ريال قطري</option>
+<option value="BHD">دينار بحريني</option>
+<option value="EUR">يورو</option>
+<option value="EGP">جنيه مصري</option>
+
+</select>
+
+<div id="currencyNotice">
+
+⚠️ أسعار الصرف المستخدمة تقريبية وثابتة داخل الحاسبة وليست أسعاراً لحظية من السوق.
+
+</div>
+
+<button onclick="calculateInflation()">
+
+احسب التضخم
+
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إخفاء / إظهار الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+onclick="resetFields()">
+
+🔄 مسح المدخلات
+
+</button>
+
+<button
+type="button"
+onclick="clearResults()">
+
+🧹 مسح النتائج
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas
+id="inflationChart">
+</canvas>
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+const exchangeRates={
+
+SAR:1,
+USD:0.2667,
+AED:0.979,
+KWD:0.082,
+QAR:0.973,
+BHD:0.100,
+EUR:0.245,
+EGP:13.15
+
+};
+
+window.onload=function(){
+
+const currentAmount=
+localStorage.getItem(
+"inflation_currentAmount"
+);
+
+const inflationRate=
+localStorage.getItem(
+"inflation_rate"
+);
+
+const years=
+localStorage.getItem(
+"inflation_years"
+);
+
+const currency=
+localStorage.getItem(
+"inflation_currency"
+);
+
+const savedResult=
+localStorage.getItem(
+"inflation_result"
+);
+
+if(currentAmount)
+document.getElementById(
+"currentAmount"
+).value=currentAmount;
+
+if(inflationRate)
+document.getElementById(
+"inflationRate"
+).value=inflationRate;
+
+if(years)
+document.getElementById(
+"years"
+).value=years;
+
+if(currency)
+document.getElementById(
+"currency"
+).value=currency;
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display="block";
+
+document.getElementById(
+"result"
+).innerHTML=savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display="none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"currentAmount"
+).value="";
+
+document.getElementById(
+"inflationRate"
+).value="3";
+
+document.getElementById(
+"years"
+).value="";
+
+document.getElementById(
+"currency"
+).value="SAR";
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+localStorage.removeItem(
+"inflation_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function toggleChart(){
+
+const container=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+container.style.display==="none"
+){
+
+container.style.display=
+"block";
+
+}
+else{
+
+container.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+const canvas=
+document.getElementById(
+"inflationChart"
+);
+
+const link=
+document.createElement("a");
+
+link.download=
+"inflation-chart-hd.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function clearSaved(){
+
+const confirmDelete=
+confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+);
+
+if(!confirmDelete){
+return;
+}
+
+localStorage.removeItem(
+"inflation_currentAmount"
+);
+
+localStorage.removeItem(
+"inflation_rate"
+);
+
+localStorage.removeItem(
+"inflation_years"
+);
+
+localStorage.removeItem(
+"inflation_currency"
+);
+
+localStorage.removeItem(
+"inflation_result"
+);
+
+resetFields();
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateInflation(){
+
+const currentAmount=
+parseFloat(
+document.getElementById(
+"currentAmount"
+).value
+);
+
+const inflationRate=
+parseFloat(
+document.getElementById(
+"inflationRate"
+).value
+);
+
+const years=
+parseFloat(
+document.getElementById(
+"years"
+).value
+);
+
+const currency=
+document.getElementById(
+"currency"
+).value;
+
+if(
+isNaN(currentAmount)||
+isNaN(inflationRate)||
+isNaN(years)
+){
+
+showNotification(
+"⚠️ أدخل جميع البيانات المطلوبة"
+);
+
+return;
+
+}
+
+if(currentAmount<=0){
+
+showNotification(
+"⚠️ المبلغ يجب أن يكون أكبر من صفر"
+);
+
+return;
+
+}
+
+if(
+inflationRate<0 ||
+inflationRate>100
+){
+
+showNotification(
+"⚠️ معدل التضخم غير صحيح"
+);
+
+return;
+
+}
+
+if(
+years<=0 ||
+years>100
+){
+
+showNotification(
+"⚠️ عدد السنوات غير صحيح"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"inflation_currentAmount",
+currentAmount
+);
+
+localStorage.setItem(
+"inflation_rate",
+inflationRate
+);
+
+localStorage.setItem(
+"inflation_years",
+years
+);
+
+localStorage.setItem(
+"inflation_currency",
+currency
+);
+  // تحويل العملة
+
+const convertedAmount =
+currentAmount *
+exchangeRates[currency];
+
+// القيمة الحقيقية بعد التضخم
+
+const futureRealValue =
+
+currentAmount /
+
+Math.pow(
+1 + (inflationRate / 100),
+years
+);
+
+// تحويل القيمة الحقيقية
+
+const convertedRealValue =
+
+futureRealValue *
+exchangeRates[currency];
+
+// مقدار التآكل
+
+const lossAmount =
+
+convertedAmount -
+convertedRealValue;
+
+// نسبة التآكل
+
+const lossPercent =
+
+(
+lossAmount /
+convertedAmount
+)
+* 100;
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display="block";
+
+result.innerHTML=`
+
+<div class="comparisonCard">
+
+<h3>
+💰 مقارنة القيمة الاسمية والحقيقية
+</h3>
+
+<div>
+
+القيمة الحالية
+
+</div>
+
+<div class="nominalValue">
+
+${convertedAmount.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+${currency}
+
+</div>
+
+<br>
+
+<div>
+
+القيمة الحقيقية بعد
+${years}
+سنة
+
+</div>
+
+<div class="realValue">
+
+${convertedRealValue.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📉 مقدار التآكل بسبب التضخم
+
+</div>
+
+<div class="resultValue">
+
+${lossAmount.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+${currency}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 نسبة تآكل القوة الشرائية
+
+</div>
+
+<div class="resultValue">
+
+${lossPercent.toFixed(2)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📅 عدد السنوات
+
+</div>
+
+<div class="resultValue">
+
+${years}
+
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"inflation_result",
+result.innerHTML
+);
+
+// بيانات الرسم البياني
+
+const labels=[];
+const valueData=[];
+const lossData=[];
+
+for(
+let year=0;
+year<=years;
+year++
+){
+
+const yearlyRealValue =
+
+currentAmount /
+
+Math.pow(
+1 + (inflationRate / 100),
+year
+);
+
+const yearlyLossPercent =
+
+(
+(
+currentAmount -
+yearlyRealValue
+)
+/
+currentAmount
+)
+*100;
+
+labels.push(
+"سنة " + year
+);
+
+valueData.push(
+yearlyRealValue.toFixed(2)
+);
+
+lossData.push(
+yearlyLossPercent.toFixed(2)
+);
+
+}
+
+// إنشاء الرسم
+
+const ctx =
+document.getElementById(
+"inflationChart"
+);
+
+if(
+window.inflationChartInstance
+){
+
+window
+.inflationChartInstance
+.destroy();
+
+}
+
+window
+.inflationChartInstance =
+new Chart(ctx,{
+
+type:"line",
+
+data:{
+
+labels:labels,
+
+datasets:[
+
+{
+
+label:"القيمة الفعلية",
+
+data:valueData,
+
+borderColor:"#ef6c00",
+
+backgroundColor:
+"rgba(239,108,0,0.2)",
+
+fill:true,
+
+tension:0.3,
+
+yAxisID:"y"
+
+},
+
+{
+
+label:"نسبة التآكل %",
+
+data:lossData,
+
+borderColor:"#d32f2f",
+
+backgroundColor:
+"rgba(211,47,47,0.2)",
+
+fill:false,
+
+tension:0.3,
+
+yAxisID:"y1"
+
+}
+
+]
+
+},
+
+options:{
+
+responsive:true,
+
+interaction:{
+mode:"index",
+intersect:false
+},
+
+plugins:{
+
+legend:{
+display:true
+}
+
+},
+
+scales:{
+
+y:{
+
+type:"linear",
+
+position:"right",
+
+title:{
+display:true,
+text:"القيمة الفعلية"
+}
+
+},
+
+y1:{
+
+type:"linear",
+
+position:"left",
+
+grid:{
+drawOnChartArea:false
+},
+
+title:{
+display:true,
+text:"نسبة التآكل %"
+}
+
+}
+
+}
+
+}
+
+});
+
+showNotification(
+"✅ تم حساب التضخم بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
