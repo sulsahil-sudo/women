@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة بناء منزل</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+margin:0;
+padding:20px;
+background:#eef8ff;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e53935;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+z-index:999;
+}
+
+.box{
+max-width:1000px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+}
+
+h3{
+margin-top:25px;
+color:#2e7d32;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+width:100%;
+padding:14px;
+border:1px solid #ddd;
+border-radius:12px;
+font-size:18px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+color:white;
+background:#1565c0;
+}
+
+button:hover{
+opacity:.95;
+}
+
+.saveBtn{
+background:#8e24aa;
+}
+
+.pdfBtn{
+background:#ef6c00;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#666;
+}
+
+.infoBox{
+margin-top:15px;
+padding:15px;
+background:#fff3cd;
+border:1px solid #ffeeba;
+border-radius:12px;
+line-height:1.8;
+color:#856404;
+}
+
+.warningBox{
+margin-top:20px;
+padding:15px;
+background:#ffeaea;
+border:1px solid #ffcaca;
+border-radius:12px;
+line-height:1.8;
+color:#b71c1c;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+border-radius:12px;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+font-size:15px;
+color:#666;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#1565c0;
+margin-top:8px;
+}
+
+.chartCard{
+display:none;
+margin-top:20px;
+padding:15px;
+background:white;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+#costChart,
+#costPieChart,
+#comparisonChart{
+max-height:420px;
+margin-top:20px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+text-align:center;
+font-weight:bold;
+z-index:9999;
+}
+
+@media(prefers-color-scheme:dark){
+
+body{
+background:#121212;
+}
+
+.box,
+.chartCard,
+.resultCard{
+background:#202124;
+color:#eee;
+}
+
+.resultTitle{
+color:#ccc;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+padding:10px;
+}
+
+.box{
+padding:15px;
+}
+
+input,
+select,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>
+🏠 حاسبة بناء منزل
+</h2>
+
+<div class="infoBox">
+
+✅ تقدير المسطح تلقائياً
+
+✅ الأسعار حسب المنطقة
+
+✅ المصعد
+
+✅ المسبح
+
+✅ القبو
+
+✅ الرسوم البيانية
+
+✅ PDF
+
+✅ حفظ البيانات
+
+✅ طباعة
+
+</div>
+
+<h3>
+🏡 مواصفات المنزل
+</h3>
+
+<label>
+📍 المنطقة
+</label>
+
+<select id="region">
+
+<option value="qassim">
+القصيم
+</option>
+
+<option value="riyadh">
+الرياض
+</option>
+
+<option value="jeddah">
+جدة
+</option>
+
+<option value="dammam">
+الدمام
+</option>
+
+<option value="medina">
+المدينة
+</option>
+
+<option value="other">
+أخرى
+</option>
+
+</select>
+
+<label>
+📐 مساحة الأرض (م²)
+</label>
+
+<input
+type="number"
+id="landArea"
+value="500">
+
+<label>
+🏠 نوع البناء
+</label>
+
+<select id="buildingType">
+
+<option value="apartment">
+شقة
+</option>
+
+<option value="singleFloor">
+دور واحد
+</option>
+
+<option value="doubleFloor">
+دورين
+</option>
+
+<option value="villa">
+فلة
+</option>
+
+</select>
+
+<label>
+🛏️ عدد غرف النوم
+</label>
+
+<input type="number" id="bedrooms" value="4">
+
+<label>
+🛋️ عدد الصالات
+</label>
+
+<input type="number" id="livingRooms" value="2">
+
+<label>
+🚿 عدد دورات المياه
+</label>
+
+<input type="number" id="bathrooms" value="5">
+
+<label>
+🍳 عدد المطابخ
+</label>
+
+<input type="number" id="kitchens" value="1">
+
+<label>
+🚗 عدد المواقف
+</label>
+
+<input type="number" id="parking" value="2">
+
+<label>
+👩‍🍳 غرفة خادمة
+</label>
+
+<select id="maidRoom">
+<option value="yes">نعم</option>
+<option value="no">لا</option>
+</select>
+
+<label>
+🧺 غرفة غسيل
+</label>
+
+<select id="laundryRoom">
+<option value="yes">نعم</option>
+<option value="no">لا</option>
+</select>
+
+<h3>
+🏗️ إضافات البناء
+</h3>
+
+<label>
+🛗 مصعد
+</label>
+
+<select id="elevator">
+<option value="no">لا</option>
+<option value="yes">نعم</option>
+</select>
+
+<label>
+🏊 مسبح
+</label>
+
+<select id="pool">
+<option value="no">لا</option>
+<option value="yes">نعم</option>
+</select>
+
+<label>
+🧱 قبو
+</label>
+
+<select id="basement">
+<option value="no">لا</option>
+<option value="yes">نعم</option>
+</select>
+
+<h3>
+💰 أسعار البناء
+</h3>
+
+<label>🧱 سعر متر العظم</label>
+<input type="number" id="structurePrice" value="650">
+
+<label>🎨 سعر متر التشطيب</label>
+<input type="number" id="finishingPrice" value="1400">
+
+<label>⚡ تكلفة الكهرباء للمتر</label>
+<input type="number" id="electricityPrice" value="120">
+
+<label>🚰 تكلفة السباكة للمتر</label>
+<input type="number" id="plumbingPrice" value="90">
+
+<label>❄️ تكلفة التكييف للمتر</label>
+<input type="number" id="acPrice" value="140">
+
+<label>📈 نسبة احتياطي الطوارئ (%)</label>
+<input type="number" id="contingencyRate" value="10">
+
+<button onclick="calculateHouse()">
+🏠 احسب تكلفة البناء
+</button>
+
+<button class="saveBtn" onclick="saveData()">
+💾 حفظ البيانات
+</button>
+
+<button onclick="toggleCharts()">
+📊 إظهار / إخفاء الرسوم
+</button>
+
+<button onclick="downloadChart()">
+💾 تنزيل الرسم
+</button>
+
+<button class="pdfBtn" onclick="exportPDF()">
+📄 تصدير PDF
+</button>
+
+<button class="printBtn" onclick="window.print()">
+🖨️ طباعة النتائج
+</button>
+
+<button class="resetBtn" onclick="clearSaved()">
+🗑️ حذف البيانات
+</button>
+
+<div class="warningBox">
+
+⚠️ النتائج تقديرية وليست عرض سعر رسمي.
+
+قد تختلف حسب:
+
+✅ المدينة
+
+✅ المقاول
+
+✅ جودة المواد
+
+✅ أسعار السوق
+
+✅ تصميم المخطط
+
+✅ متطلبات البلدية
+
+</div>
+
+<div id="result"></div>
+
+<div id="chartContainer" class="chartCard">
+
+<canvas id="costChart"></canvas>
+
+<canvas id="costPieChart"></canvas>
+
+<canvas id="comparisonChart"></canvas>
+
+</div>
+
+</div>
+<script>
+
+window.onload=function(){
+
+const fields=[
+
+"region",
+"landArea",
+"buildingType",
+"bedrooms",
+"livingRooms",
+"bathrooms",
+"kitchens",
+"parking",
+"maidRoom",
+"laundryRoom",
+"elevator",
+"pool",
+"basement",
+"structurePrice",
+"finishingPrice",
+"electricityPrice",
+"plumbingPrice",
+"acPrice",
+"contingencyRate"
+
+];
+
+fields.forEach(function(field){
+
+const value=
+
+localStorage.getItem(
+"house_" + field
+);
+
+if(
+value!==null
+){
+
+document.getElementById(
+field
+).value=value;
+
+}
+
+});
+
+const savedResult=
+
+localStorage.getItem(
+"house_result"
+);
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display=
+"block";
+
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
+
+}
+
+};
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+notification.innerHTML=
+message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notifyTimer
+);
+
+window.notifyTimer=
+setTimeout(function(){
+
+notification.style.display=
+"none";
+
+},3000);
+
+}
+
+function saveData(){
+
+const fields=[
+
+"region",
+"landArea",
+"buildingType",
+"bedrooms",
+"livingRooms",
+"bathrooms",
+"kitchens",
+"parking",
+"maidRoom",
+"laundryRoom",
+"elevator",
+"pool",
+"basement",
+"structurePrice",
+"finishingPrice",
+"electricityPrice",
+"plumbingPrice",
+"acPrice",
+"contingencyRate"
+
+];
+
+fields.forEach(function(field){
+
+localStorage.setItem(
+
+"house_" + field,
+
+document.getElementById(
+field
+).value
+
+);
+
+});
+
+showNotification(
+"✅ تم حفظ البيانات"
+);
+
+}
+
+function clearSaved(){
+
+if(
+!confirm(
+"هل تريد حذف البيانات المحفوظة؟"
+)
+){
+return;
+}
+
+const fields=[
+
+"region",
+"landArea",
+"buildingType",
+"bedrooms",
+"livingRooms",
+"bathrooms",
+"kitchens",
+"parking",
+"maidRoom",
+"laundryRoom",
+"elevator",
+"pool",
+"basement",
+"structurePrice",
+"finishingPrice",
+"electricityPrice",
+"plumbingPrice",
+"acPrice",
+"contingencyRate"
+
+];
+
+fields.forEach(function(field){
+
+localStorage.removeItem(
+"house_" + field
+);
+
+});
+
+localStorage.removeItem(
+"house_result"
+);
+
+location.reload();
+
+}
+
+function toggleCharts(){
+
+const chartContainer=
+
+document.getElementById(
+"chartContainer"
+);
+
+if(
+
+chartContainer.style.display==="none" ||
+chartContainer.style.display===""
+
+){
+
+chartContainer.style.display=
+"block";
+
+}else{
+
+chartContainer.style.display=
+"none";
+
+}
+
+}
+
+function exportPDF(){
+
+const result=
+
+document.getElementById(
+"result"
+);
+
+if(
+result.innerText.trim()===""
+){
+
+showNotification(
+"⚠️ احسب النتائج أولاً"
+);
+
+return;
+
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf=
+new jsPDF();
+
+pdf.setFontSize(16);
+
+pdf.text(
+"House Construction Report",
+20,
+20
+);
+
+const lines=
+
+pdf.splitTextToSize(
+result.innerText,
+170
+);
+
+pdf.text(
+lines,
+20,
+40
+);
+
+pdf.save(
+"house-construction-report.pdf"
+);
+
+showNotification(
+"✅ تم إنشاء PDF"
+);
+
+}
+
+function downloadChart(){
+
+if(
+!window.costChartInstance
+){
+
+showNotification(
+"⚠️ احسب النتائج أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+
+document.getElementById(
+"costChart"
+);
+
+const link=
+document.createElement(
+"a"
+);
+
+link.download=
+"house-cost-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png"
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function calculateHouse(){
+
+saveData();
+
+const region =
+document.getElementById(
+"region"
+).value;
+
+const landArea =
+parseFloat(
+document.getElementById(
+"landArea"
+).value
+);
+
+const buildingType =
+document.getElementById(
+"buildingType"
+).value;
+
+const bedrooms =
+parseFloat(
+document.getElementById(
+"bedrooms"
+).value
+);
+
+const livingRooms =
+parseFloat(
+document.getElementById(
+"livingRooms"
+).value
+);
+
+const bathrooms =
+parseFloat(
+document.getElementById(
+"bathrooms"
+).value
+);
+
+const kitchens =
+parseFloat(
+document.getElementById(
+"kitchens"
+).value
+);
+
+const parking =
+parseFloat(
+document.getElementById(
+"parking"
+).value
+);
+
+const maidRoom =
+document.getElementById(
+"maidRoom"
+).value;
+
+const laundryRoom =
+document.getElementById(
+"laundryRoom"
+).value;
+
+const elevator =
+document.getElementById(
+"elevator"
+).value;
+
+const pool =
+document.getElementById(
+"pool"
+).value;
+
+const basement =
+document.getElementById(
+"basement"
+).value;
+
+let structurePrice =
+parseFloat(
+document.getElementById(
+"structurePrice"
+).value
+);
+
+let finishingPrice =
+parseFloat(
+document.getElementById(
+"finishingPrice"
+).value
+);
+
+const electricityPrice =
+parseFloat(
+document.getElementById(
+"electricityPrice"
+).value
+);
+
+const plumbingPrice =
+parseFloat(
+document.getElementById(
+"plumbingPrice"
+).value
+);
+
+const acPrice =
+parseFloat(
+document.getElementById(
+"acPrice"
+).value
+);
+
+const contingencyRate =
+parseFloat(
+document.getElementById(
+"contingencyRate"
+).value
+);
+
+if(
+isNaN(landArea) ||
+landArea <= 0
+){
+
+showNotification(
+"⚠️ أدخل مساحة أرض صحيحة"
+);
+
+return;
+
+}
+
+// أسعار المناطق
+
+switch(region){
+
+case "riyadh":
+
+structurePrice = 750;
+finishingPrice = 1700;
+
+break;
+
+case "jeddah":
+
+structurePrice = 720;
+finishingPrice = 1600;
+
+break;
+
+case "dammam":
+
+structurePrice = 700;
+finishingPrice = 1550;
+
+break;
+
+case "medina":
+
+structurePrice = 680;
+finishingPrice = 1500;
+
+break;
+
+case "qassim":
+
+structurePrice = 650;
+finishingPrice = 1400;
+
+break;
+
+}
+
+// حساب المسطح التقديري
+
+let estimatedArea = 0;
+
+estimatedArea += bedrooms * 20;
+
+estimatedArea += livingRooms * 35;
+
+estimatedArea += bathrooms * 6;
+
+estimatedArea += kitchens * 15;
+
+estimatedArea += parking * 25;
+
+if(maidRoom==="yes"){
+
+estimatedArea += 16;
+
+}
+
+if(laundryRoom==="yes"){
+
+estimatedArea += 8;
+
+}
+
+// معامل نوع البناء
+
+switch(buildingType){
+
+case "singleFloor":
+
+estimatedArea *= 1.10;
+
+break;
+
+case "doubleFloor":
+
+estimatedArea *= 1.25;
+
+break;
+
+case "villa":
+
+estimatedArea *= 1.40;
+
+break;
+
+}
+
+// حد أقصى للمسطح
+
+const maxAllowedArea =
+landArea * 0.70;
+
+estimatedArea = Math.min(
+estimatedArea,
+maxAllowedArea
+);
+
+// التكاليف الأساسية
+
+const structureCost =
+estimatedArea * structurePrice;
+
+const finishingCost =
+estimatedArea * finishingPrice;
+
+const electricityCost =
+estimatedArea * electricityPrice;
+
+const plumbingCost =
+estimatedArea * plumbingPrice;
+
+const acCost =
+estimatedArea * acPrice;
+
+// الإضافات
+
+let elevatorCost = 0;
+let poolCost = 0;
+let basementCost = 0;
+
+if(elevator==="yes"){
+
+elevatorCost = 120000;
+
+}
+
+if(pool==="yes"){
+
+poolCost = 75000;
+
+}
+
+if(basement==="yes"){
+
+basementCost =
+estimatedArea * 500;
+
+}
+
+// الإجمالي الأساسي
+
+const subtotal =
+
+structureCost +
+finishingCost +
+electricityCost +
+plumbingCost +
+acCost +
+elevatorCost +
+poolCost +
+basementCost;
+
+// احتياطي الطوارئ
+
+const contingencyCost =
+
+subtotal *
+(contingencyRate / 100);
+
+// التكلفة النهائية
+
+const totalCost =
+
+subtotal +
+contingencyCost;
+
+// تكلفة المتر
+
+const costPerMeter =
+
+estimatedArea > 0
+
+?
+
+totalCost /
+estimatedArea
+
+:
+
+0;
+
+// تكلفة غرفة النوم
+
+const costPerBedroom =
+
+bedrooms > 0
+
+?
+
+totalCost /
+bedrooms
+
+:
+
+0;
+
+// تكلفة الموقف
+
+const costPerParking =
+
+parking > 0
+
+?
+
+totalCost /
+parking
+
+:
+
+0;
+
+// النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+📍 المنطقة
+</div>
+
+<div class="resultValue">
+${document.getElementById("region").options[
+document.getElementById("region").selectedIndex
+].text}
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+📐 المسطح التقديري
+</div>
+
+<div class="resultValue">
+${estimatedArea.toFixed(0)}
+م²
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🧱 تكلفة العظم
+</div>
+
+<div class="resultValue">
+${structureCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🎨 تكلفة التشطيب
+</div>
+
+<div class="resultValue">
+${finishingCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+⚡ الكهرباء
+</div>
+
+<div class="resultValue">
+${electricityCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🚰 السباكة
+</div>
+
+<div class="resultValue">
+${plumbingCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+❄️ التكييف
+</div>
+
+<div class="resultValue">
+${acCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🛗 تكلفة المصعد
+</div>
+
+<div class="resultValue">
+${elevatorCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🏊 تكلفة المسبح
+</div>
+
+<div class="resultValue">
+${poolCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🧱 تكلفة القبو
+</div>
+
+<div class="resultValue">
+${basementCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+📈 احتياطي الطوارئ
+</div>
+
+<div class="resultValue">
+${contingencyCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🏠 التكلفة النهائية
+</div>
+
+<div class="resultValue">
+${totalCost.toLocaleString()}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+📊 تكلفة المتر المربع
+</div>
+
+<div class="resultValue">
+${costPerMeter.toFixed(0)}
+ريال/م²
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🛏️ تكلفة غرفة النوم
+</div>
+
+<div class="resultValue">
+${costPerBedroom.toLocaleString(
+undefined,
+{
+maximumFractionDigits:0
+}
+)}
+ريال
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+🚗 تكلفة الموقف
+</div>
+
+<div class="resultValue">
+${costPerParking.toLocaleString(
+undefined,
+{
+maximumFractionDigits:0
+}
+)}
+ريال
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"house_result",
+result.innerHTML
+);
+
+// إظهار الرسوم
+
+document.getElementById(
+"chartContainer"
+).style.display =
+"block";
+
+// الرسم العمودي
+
+const costCtx =
+document.getElementById(
+"costChart"
+);
+
+if(window.costChartInstance){
+
+window.costChartInstance.destroy();
+
+}
+
+window.costChartInstance =
+new Chart(costCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"العظم",
+"التشطيب",
+"الكهرباء",
+"السباكة",
+"التكييف",
+"المصعد",
+"المسبح",
+"القبو",
+"الاحتياطي"
+
+],
+
+datasets:[{
+
+data:[
+
+structureCost,
+finishingCost,
+electricityCost,
+plumbingCost,
+acCost,
+elevatorCost,
+poolCost,
+basementCost,
+contingencyCost
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+// الرسم الدائري
+
+const pieCtx =
+document.getElementById(
+"costPieChart"
+);
+
+if(window.costPieChartInstance){
+
+window.costPieChartInstance.destroy();
+
+}
+
+window.costPieChartInstance =
+new Chart(pieCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"العظم",
+"التشطيب",
+"الكهرباء",
+"السباكة",
+"التكييف",
+"المصعد",
+"المسبح",
+"القبو"
+
+],
+
+datasets:[{
+
+data:[
+
+structureCost,
+finishingCost,
+electricityCost,
+plumbingCost,
+acCost,
+elevatorCost,
+poolCost,
+basementCost
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+// رسم مقارنة
+
+const compareCtx =
+document.getElementById(
+"comparisonChart"
+);
+
+if(window.compareChartInstance){
+
+window.compareChartInstance.destroy();
+
+}
+
+window.compareChartInstance =
+new Chart(compareCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"قبل الاحتياطي",
+"الاحتياطي",
+"الإجمالي"
+
+],
+
+datasets:[{
+
+data:[
+
+subtotal,
+contingencyCost,
+totalCost
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+showNotification(
+"✅ تم حساب تكلفة البناء بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+<div id="notification"></div>
