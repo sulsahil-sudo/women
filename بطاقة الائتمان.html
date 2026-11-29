@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة بطاقة الائتمان</title>
+
+<style>
+body{font-family:Tahoma,sans-serif;background:#eef6ff;padding:20px;margin:0}
+.close{position:fixed;top:15px;right:15px;width:45px;height:45px;line-height:45px;text-align:center;background:#e74c3c;color:#fff;text-decoration:none;border-radius:50%;font-size:22px;font-weight:bold}
+.box{max-width:500px;margin:70px auto;background:#fff;padding:20px;border-radius:20px;box-shadow:0 0 15px #ddd}
+h2{text-align:center;color:#1565c0}
+label{display:block;margin:12px 0 8px;font-weight:bold}
+input{width:100%;padding:14px;font-size:18px;border:1px solid #ddd;border-radius:12px;box-sizing:border-box}
+button{width:100%;padding:14px;margin-top:15px;font-size:18px;background:#1565c0;color:#fff;border:none;border-radius:12px}
+#result{display:none;margin-top:20px;padding:15px;background:#eef6ff;border-radius:12px;line-height:2;font-weight:bold;text-align:center}
+</style>
+</head>
+<body>
+
+<a href="index.html" class="close">✖</a>
+
+<div class="box">
+
+<h2>💳 حاسبة بطاقة الائتمان</h2>
+
+<label>الرصيد المستحق (ريال)</label>
+<input type="number" id="balance">
+
+<label>الحد الأدنى للسداد (%)</label>
+<input type="number" id="minpay" value="5">
+
+<button onclick="calcCard()">احسب</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+function calcCard(){
+
+const balance=parseFloat(document.getElementById('balance').value);
+const minpay=parseFloat(document.getElementById('minpay').value);
+
+if(!balance||!minpay){
+alert('أدخل جميع البيانات');
+return;
+}
+
+const payment=(balance*minpay/100).toFixed(2);
+
+const result=document.getElementById('result');
+result.style.display='block';
+
+result.innerHTML=`
+💳 الحد الأدنى للسداد
+
+<br><br>
+
+${payment} ريال
+`;
+}
+</script>
+
+</body>
+</html>
