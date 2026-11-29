@@ -1,0 +1,1303 @@
+<div class="infoBox">
+
+تحسب هذه الحاسبة:
+
+✅ القسط الشهري
+
+✅ إجمالي الفوائد
+
+✅ إجمالي المدفوع
+
+✅ تكلفة العقار النهائية
+
+✅ مؤشر مخاطر التمويل
+
+✅ نسبة التمويل من قيمة العقار
+
+⚠️ في التمويل المتناقص يتم عرض القسط الأول فقط
+لأن الأقساط تنخفض تدريجياً.
+
+</div>
+
+<label>
+سعر العقار
+</label>
+
+<input
+type="number"
+id="propertyPrice">
+
+<label>
+الدفعة الأولى
+</label>
+
+<input
+type="number"
+id="downPayment"
+value="0">
+
+<label>
+الدخل الشهري (اختياري)
+</label>
+
+<input
+type="number"
+id="monthlyIncome">
+
+<label>
+نسبة الفائدة السنوية (%)
+</label>
+
+<input
+type="number"
+id="interestRate"
+step="0.01">
+
+<label>
+مدة التمويل (بالسنوات)
+</label>
+
+<input
+type="number"
+id="loanYears">
+
+<label>
+الرسوم الإدارية
+</label>
+
+<input
+type="number"
+id="adminFees"
+value="0">
+
+<label>
+التأمين السنوي
+</label>
+
+<input
+type="number"
+id="annualInsurance"
+value="0">
+
+<label>
+نوع القسط
+</label>
+
+<select id="loanType">
+
+<option value="fixed">
+قسط ثابت
+</option>
+
+<option value="declining">
+قسط متناقص
+</option>
+
+</select>
+
+<button onclick="calculateMortgage()">
+
+🏠 احسب التمويل العقاري
+
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إظهار / إخفاء الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+class="pdfBtn"
+onclick="exportPDF()">
+
+📄 تصدير PDF
+
+</button>
+
+<button
+type="button"
+onclick="resetFields()">
+
+🔄 مسح المدخلات
+
+</button>
+
+<button
+type="button"
+onclick="clearResults()">
+
+🧹 مسح النتائج
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas
+id="loanChart">
+</canvas>
+
+<canvas
+id="loanPieChart">
+</canvas>
+
+</div>
+
+<div class="chartCard">
+
+<h3>
+📚 تصنيف المخاطر
+</h3>
+
+<div class="scaleLabels">
+
+<span>
+أقل من 30%
+مريح
+</span>
+
+<span>
+30% - 40%
+متوسط
+</span>
+
+<span>
+أكثر من 40%
+مرتفع
+</span>
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+const fields=[
+
+"propertyPrice",
+"downPayment",
+"monthlyIncome",
+"interestRate",
+"loanYears",
+"adminFees",
+"annualInsurance"
+
+];
+
+fields.forEach(function(field){
+
+const value=
+localStorage.getItem(
+"mortgage_" + field
+);
+
+if(value!==null){
+
+document.getElementById(
+field
+).value=value;
+
+}
+
+});
+
+const loanType=
+localStorage.getItem(
+"mortgage_loanType"
+);
+
+if(loanType){
+
+document.getElementById(
+"loanType"
+).value=
+loanType;
+
+}
+
+const savedResult=
+localStorage.getItem(
+"mortgage_result"
+);
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display=
+"block";
+
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display="none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"propertyPrice"
+).value="";
+
+document.getElementById(
+"downPayment"
+).value="0";
+
+document.getElementById(
+"monthlyIncome"
+).value="";
+
+document.getElementById(
+"interestRate"
+).value="";
+
+document.getElementById(
+"loanYears"
+).value="";
+
+document.getElementById(
+"adminFees"
+).value="0";
+
+document.getElementById(
+"annualInsurance"
+).value="0";
+
+document.getElementById(
+"loanType"
+).value="fixed";
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display="none";
+
+document.getElementById(
+"chartContainer"
+).style.display="none";
+
+localStorage.removeItem(
+"mortgage_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function toggleChart(){
+
+const container=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+container.style.display==="none"
+){
+
+container.style.display=
+"block";
+
+}else{
+
+container.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+if(
+!window.loanChartInstance
+){
+
+showNotification(
+"⚠️ احسب التمويل أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+document.getElementById(
+"loanChart"
+);
+
+const link=
+document.createElement(
+"a"
+);
+
+link.download=
+"mortgage-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function exportPDF(){
+
+const result=
+document.getElementById(
+"result"
+);
+
+if(
+result.innerText.trim()===""
+){
+
+showNotification(
+"⚠️ لا توجد نتائج للتصدير"
+);
+
+return;
+
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf=
+new jsPDF();
+
+pdf.setFontSize(16);
+
+pdf.text(
+"Mortgage Report",
+20,
+20
+);
+
+const lines=
+pdf.splitTextToSize(
+result.innerText,
+170
+);
+
+pdf.text(
+lines,
+20,
+40
+);
+
+pdf.save(
+"mortgage-report.pdf"
+);
+
+showNotification(
+"✅ تم إنشاء ملف PDF"
+);
+
+}
+
+function clearSaved(){
+
+if(
+!confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+)
+){
+
+return;
+
+}
+
+const keys=[
+
+"propertyPrice",
+"downPayment",
+"monthlyIncome",
+"interestRate",
+"loanYears",
+"adminFees",
+"annualInsurance",
+"loanType"
+
+];
+
+keys.forEach(function(key){
+
+localStorage.removeItem(
+"mortgage_" + key
+);
+
+});
+
+localStorage.removeItem(
+"mortgage_result"
+);
+
+resetFields();
+
+clearResults();
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateMortgage(){
+
+const propertyPrice=
+parseFloat(
+document.getElementById(
+"propertyPrice"
+).value
+);
+
+const downPayment=
+parseFloat(
+document.getElementById(
+"downPayment"
+).value
+) || 0;
+
+const monthlyIncome=
+parseFloat(
+document.getElementById(
+"monthlyIncome"
+).value
+) || 0;
+
+const interestRate=
+parseFloat(
+document.getElementById(
+"interestRate"
+).value
+);
+
+const loanYears=
+parseFloat(
+document.getElementById(
+"loanYears"
+).value
+);
+
+const adminFees=
+parseFloat(
+document.getElementById(
+"adminFees"
+).value
+) || 0;
+
+const annualInsurance=
+parseFloat(
+document.getElementById(
+"annualInsurance"
+).value
+) || 0;
+
+const loanType=
+document.getElementById(
+"loanType"
+).value;
+
+if(
+
+isNaN(propertyPrice)||
+isNaN(interestRate)||
+isNaN(loanYears)
+
+){
+
+showNotification(
+"⚠️ أكمل البيانات المطلوبة"
+);
+
+return;
+
+}
+
+if(
+propertyPrice<=0
+){
+
+showNotification(
+"⚠️ سعر العقار غير صحيح"
+);
+
+return;
+
+}
+
+if(
+downPayment < 0
+){
+
+showNotification(
+"⚠️ الدفعة الأولى غير صحيحة"
+);
+
+return;
+
+}
+
+if(
+downPayment >= propertyPrice
+){
+
+showNotification(
+"⚠️ الدفعة الأولى يجب أن تكون أقل من سعر العقار"
+);
+
+return;
+
+}
+
+if(
+interestRate < 0
+){
+
+showNotification(
+"⚠️ نسبة الفائدة غير صحيحة"
+);
+
+return;
+
+}
+
+if(
+loanYears <= 0
+){
+
+showNotification(
+"⚠️ مدة التمويل غير صحيحة"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"mortgage_propertyPrice",
+propertyPrice
+);
+
+localStorage.setItem(
+"mortgage_downPayment",
+downPayment
+);
+
+localStorage.setItem(
+"mortgage_monthlyIncome",
+monthlyIncome
+);
+
+localStorage.setItem(
+"mortgage_interestRate",
+interestRate
+);
+
+localStorage.setItem(
+"mortgage_loanYears",
+loanYears
+);
+
+localStorage.setItem(
+"mortgage_adminFees",
+adminFees
+);
+
+localStorage.setItem(
+"mortgage_annualInsurance",
+annualInsurance
+);
+
+localStorage.setItem(
+"mortgage_loanType",
+loanType
+);
+  
+// مبلغ التمويل
+
+const loanAmount =
+propertyPrice -
+downPayment;
+
+if(
+loanAmount <= 0
+){
+
+showNotification(
+"⚠️ مبلغ التمويل غير صحيح"
+);
+
+return;
+
+}
+
+// عدد الأشهر
+
+const totalMonths =
+loanYears * 12;
+
+// التأمين الكلي
+
+const totalInsurance =
+annualInsurance *
+loanYears;
+
+// الفائدة الشهرية
+
+const monthlyRate =
+(interestRate / 100) / 12;
+
+// القسط الشهري
+
+let monthlyPayment = 0;
+let loanNote = "";
+
+if(loanType==="fixed"){
+
+if(monthlyRate===0){
+
+monthlyPayment =
+loanAmount /
+totalMonths;
+
+}else{
+
+monthlyPayment =
+
+loanAmount *
+
+(
+monthlyRate *
+Math.pow(
+1 + monthlyRate,
+totalMonths
+)
+)
+
+/
+
+(
+Math.pow(
+1 + monthlyRate,
+totalMonths
+)
+- 1
+);
+
+}
+
+}else{
+
+const firstMonthPayment =
+
+(
+loanAmount /
+totalMonths
+)
+
++
+
+(
+loanAmount *
+monthlyRate
+);
+
+monthlyPayment =
+firstMonthPayment;
+
+loanNote = `
+<div class="resultCard">
+
+<div class="resultTitle">
+
+ℹ️ ملاحظة
+
+</div>
+
+<div>
+
+القسط المعروض هو القسط الأول في التمويل المتناقص.
+ستنخفض الأقساط تدريجياً مع مرور الوقت.
+
+</div>
+
+</div>
+`;
+
+}
+
+// إجمالي المدفوع
+
+const totalPaid =
+
+(monthlyPayment * totalMonths)
+
++
+
+adminFees
+
++
+
+totalInsurance;
+
+// إجمالي الفوائد
+
+const totalInterest =
+
+Math.max(
+
+0,
+
+totalPaid -
+loanAmount -
+adminFees -
+totalInsurance
+
+);
+
+// التكلفة النهائية للعقار
+
+const finalPropertyCost =
+
+downPayment +
+totalPaid;
+
+// نسبة التمويل
+
+const financingPercentage =
+
+(
+loanAmount /
+propertyPrice
+)
+*100;
+
+// مؤشر المخاطر
+
+let riskLabel =
+"غير متاح";
+
+let riskPosition =
+50;
+
+if(monthlyIncome > 0){
+
+const ratio =
+
+(
+monthlyPayment /
+monthlyIncome
+)
+*100;
+
+if(ratio < 30){
+
+riskLabel =
+"مريح";
+
+riskPosition =
+15;
+
+}
+else if(ratio < 40){
+
+riskLabel =
+"متوسط";
+
+riskPosition =
+50;
+
+}
+else{
+
+riskLabel =
+"مرتفع";
+
+riskPosition =
+85;
+
+}
+
+}
+
+// النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🏦 مبلغ التمويل
+
+</div>
+
+<div class="resultValue">
+
+${loanAmount.toLocaleString()}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 نسبة التمويل من قيمة العقار
+
+</div>
+
+<div class="resultValue">
+
+${financingPercentage.toFixed(1)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💳 القسط الشهري
+
+</div>
+
+<div class="resultValue">
+
+${monthlyPayment.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📈 إجمالي الفوائد
+
+</div>
+
+<div class="resultValue">
+
+${totalInterest.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💰 إجمالي المدفوع
+
+</div>
+
+<div class="resultValue">
+
+${totalPaid.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🏠 التكلفة النهائية للعقار
+
+</div>
+
+<div class="resultValue">
+
+${finalPropertyCost.toLocaleString(
+undefined,
+{
+maximumFractionDigits:2
+}
+)}
+
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📅 عدد الأقساط
+
+</div>
+
+<div class="resultValue">
+
+${totalMonths}
+
+</div>
+
+</div>
+
+${loanNote}
+
+${
+monthlyIncome > 0
+?
+`
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+⚠️ مؤشر المخاطر
+
+</div>
+
+<div class="resultValue">
+
+${riskLabel}
+
+</div>
+
+<div class="riskScale">
+
+<div class="scaleSafe"></div>
+
+<div class="scaleMedium"></div>
+
+<div class="scaleHigh"></div>
+
+<div
+class="scaleMarker"
+style="left:${riskPosition}%">
+</div>
+
+</div>
+
+<div class="scaleLabels">
+
+<span>مريح</span>
+
+<span>متوسط</span>
+
+<span>مرتفع</span>
+
+</div>
+
+</div>
+
+`
+:
+""
+}
+
+`;
+
+localStorage.setItem(
+"mortgage_result",
+result.innerHTML
+);
+
+// إظهار الرسم
+
+document.getElementById(
+"chartContainer"
+).style.display=
+"block";
+
+// الرسم العمودي
+
+const chartCtx =
+document.getElementById(
+"loanChart"
+);
+
+if(
+window.loanChartInstance
+){
+
+window.loanChartInstance.destroy();
+
+}
+
+window.loanChartInstance =
+new Chart(chartCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"التمويل",
+"الفوائد",
+"الرسوم",
+"التأمين"
+
+],
+
+datasets:[{
+
+data:[
+
+loanAmount,
+totalInterest,
+adminFees,
+totalInsurance
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#ef6c00",
+"#7b1fa2",
+"#2e7d32"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+
+}
+
+},
+
+scales:{
+
+y:{
+beginAtZero:true
+}
+
+}
+
+}
+
+});
+
+// الرسم الدائري
+
+const pieCtx =
+document.getElementById(
+"loanPieChart"
+);
+
+if(
+window.loanPieChartInstance
+){
+
+window.loanPieChartInstance.destroy();
+
+}
+
+window.loanPieChartInstance =
+new Chart(pieCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"التمويل",
+"الفوائد",
+"الرسوم",
+"التأمين"
+
+],
+
+datasets:[{
+
+data:[
+
+loanAmount,
+totalInterest,
+adminFees,
+totalInsurance
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#ef6c00",
+"#7b1fa2",
+"#2e7d32"
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+showNotification(
+"✅ تم حساب التمويل العقاري بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+</div>
