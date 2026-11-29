@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة الميزانية الذكية</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+margin:0;
+padding:20px;
+background:#eef8ff;
+}
+
+.box{
+max-width:1000px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#1565c0;
+}
+
+h3{
+color:#2e7d32;
+margin-top:25px;
+}
+
+label{
+display:block;
+margin:10px 0 5px;
+font-weight:bold;
+}
+
+input{
+width:100%;
+padding:12px;
+border:1px solid #ddd;
+border-radius:10px;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+font-size:17px;
+cursor:pointer;
+color:white;
+background:#1565c0;
+}
+
+.saveBtn{
+background:#8e24aa;
+}
+
+.pdfBtn{
+background:#ef6c00;
+}
+
+.printBtn{
+background:#2e7d32;
+}
+
+.resetBtn{
+background:#666;
+}
+
+.addBtn{
+background:#3949ab;
+}
+
+.fixedExpenseRow{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:10px;
+margin-bottom:10px;
+}
+
+.infoBox{
+margin-top:15px;
+padding:15px;
+background:#fff8dc;
+border-radius:12px;
+line-height:1.8;
+}
+
+.warningBox{
+margin-top:20px;
+padding:15px;
+background:#ffeaea;
+border-radius:12px;
+line-height:1.8;
+color:#b71c1c;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#e8f5e9;
+border-radius:12px;
+}
+
+.resultCard{
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.resultTitle{
+color:#666;
+font-size:14px;
+}
+
+.resultValue{
+font-size:24px;
+font-weight:bold;
+color:#1565c0;
+margin-top:8px;
+}
+
+.chartCard{
+display:none;
+margin-top:20px;
+padding:20px;
+background:white;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+canvas{
+margin-top:25px;
+max-height:420px;
+}
+
+#notification{
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px;
+background:#2e7d32;
+color:white;
+text-align:center;
+border-radius:10px;
+font-weight:bold;
+z-index:9999;
+}
+
+@media(max-width:768px){
+
+.fixedExpenseRow{
+grid-template-columns:1fr;
+}
+
+input,
+button{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>
+💰 حاسبة الميزانية الذكية
+</h2>
+
+<div class="infoBox">
+
+✅ مقارنة الميزانية التقديرية بالميزانية الفعلية
+
+✅ حساب الادخار الشهري
+
+✅ حساب الادخار السنوي
+
+✅ متابعة الهدف السنوي
+
+✅ رسوم بيانية
+
+✅ PDF
+
+✅ حفظ البيانات
+
+</div>
+
+<h3>
+💵 الدخل الشهري
+</h3>
+
+<label>
+الراتب
+</label>
+
+<input
+type="number"
+id="salary"
+value="0">
+
+<label>
+دخل إضافي
+</label>
+
+<input
+type="number"
+id="extraIncome"
+value="0">
+
+<label>
+دخل استثمارات
+</label>
+
+<input
+type="number"
+id="investmentIncome"
+value="0">
+
+<label>
+دخل عقاري
+</label>
+
+<input
+type="number"
+id="rentalIncome"
+value="0">
+
+<label>
+دخل آخر
+</label>
+
+<input
+type="number"
+id="otherIncome"
+value="0">
+
+<h3>
+📉 المصروفات الثابتة
+</h3>
+
+<div id="fixedExpensesContainer">
+
+<div class="fixedExpenseRow">
+
+<input
+type="text"
+placeholder="اسم المصروف">
+
+<input
+type="number"
+placeholder="المبلغ">
+
+</div>
+
+</div>
+
+<button
+class="addBtn"
+onclick="addFixedExpense()">
+
+➕ إضافة مصروف ثابت
+
+</button>
+
+<h3>
+🛒 المصاريف النثرية (المخططة)
+
+</h3>
+
+<label>
+🍔 مطاعم
+</label>
+
+<input
+type="number"
+id="plannedRestaurants"
+value="0">
+
+<label>
+🛒 مشتريات
+</label>
+
+<input
+type="number"
+id="plannedShopping"
+value="0">
+
+<label>
+⛽ وقود
+</label>
+
+<input
+type="number"
+id="plannedFuel"
+value="0">
+
+<label>
+🎉 ترفيه
+</label>
+
+<input
+type="number"
+id="plannedEntertainment"
+value="0">
+
+<label>
+📦 أخرى
+</label>
+
+<input
+type="number"
+id="plannedOther"
+value="0">
+
+<h3>
+📦 المصاريف الفعلية
+
+</h3>
+
+<label>
+🍔 مطاعم
+</label>
+
+<input
+type="number"
+id="actualRestaurants"
+value="0">
+
+<label>
+🛒 مشتريات
+</label>
+
+<input
+type="number"
+id="actualShopping"
+value="0">
+
+<label>
+⛽ وقود
+</label>
+
+<input
+type="number"
+id="actualFuel"
+value="0">
+
+<label>
+🎉 ترفيه
+</label>
+
+<input
+type="number"
+id="actualEntertainment"
+value="0">
+
+<label>
+📦 أخرى
+</label>
+
+<input
+type="number"
+id="actualOther"
+value="0">
+
+<h3>
+🎯 الهدف السنوي
+</h3>
+
+<label>
+مبلغ الادخار المستهدف سنوياً
+</label>
+
+<input
+type="number"
+id="annualGoal"
+value="100000">
+
+<button onclick="calculateBudget()">
+
+💰 احسب الميزانية
+
+</button>
+
+<button
+class="saveBtn"
+onclick="saveData()">
+
+💾 حفظ البيانات
+
+</button>
+
+<button onclick="toggleCharts()">
+
+📊 إظهار / إخفاء الرسوم
+
+</button>
+
+<button
+class="pdfBtn"
+onclick="exportPDF()">
+
+📄 تصدير PDF
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات
+
+</button>
+
+<div class="warningBox">
+
+⚠️ المقارنة تعتمد على البيانات المدخلة من المستخدم.
+كلما كانت البيانات أدق كانت النتائج أكثر دقة.
+
+</div>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas id="budgetChart"></canvas>
+
+<canvas id="comparisonChart"></canvas>
+
+<canvas id="goalChart"></canvas>
+
+</div>
+
+</div>
+<script>
+
+window.onload=function(){
+
+loadSavedData();
+
+};
+
+function showNotification(message){
+
+const n =
+document.getElementById(
+"notification"
+);
+
+n.innerHTML =
+message;
+
+n.style.display =
+"block";
+
+clearTimeout(
+window.notifyTimer
+);
+
+window.notifyTimer =
+setTimeout(function(){
+
+n.style.display =
+"none";
+
+},3000);
+
+}
+
+function addFixedExpense(name="",amount=""){
+
+const container =
+
+document.getElementById(
+"fixedExpensesContainer"
+);
+
+const row =
+document.createElement(
+"div"
+);
+
+row.className =
+"fixedExpenseRow";
+
+row.innerHTML =
+
+`
+<input
+type="text"
+class="fixedName"
+placeholder="اسم المصروف"
+value="${name}">
+
+<input
+type="number"
+class="fixedAmount"
+placeholder="المبلغ"
+value="${amount}">
+`;
+
+container.appendChild(
+row
+);
+
+}
+
+function saveData(){
+
+const data = {
+
+salary:
+document.getElementById(
+"salary"
+).value,
+
+extraIncome:
+document.getElementById(
+"extraIncome"
+).value,
+
+investmentIncome:
+document.getElementById(
+"investmentIncome"
+).value,
+
+rentalIncome:
+document.getElementById(
+"rentalIncome"
+).value,
+
+otherIncome:
+document.getElementById(
+"otherIncome"
+).value,
+
+plannedRestaurants:
+document.getElementById(
+"plannedRestaurants"
+).value,
+
+plannedShopping:
+document.getElementById(
+"plannedShopping"
+).value,
+
+plannedFuel:
+document.getElementById(
+"plannedFuel"
+).value,
+
+plannedEntertainment:
+document.getElementById(
+"plannedEntertainment"
+).value,
+
+plannedOther:
+document.getElementById(
+"plannedOther"
+).value,
+
+actualRestaurants:
+document.getElementById(
+"actualRestaurants"
+).value,
+
+actualShopping:
+document.getElementById(
+"actualShopping"
+).value,
+
+actualFuel:
+document.getElementById(
+"actualFuel"
+).value,
+
+actualEntertainment:
+document.getElementById(
+"actualEntertainment"
+).value,
+
+actualOther:
+document.getElementById(
+"actualOther"
+).value,
+
+annualGoal:
+document.getElementById(
+"annualGoal"
+).value
+
+};
+
+localStorage.setItem(
+"budget_data",
+JSON.stringify(data)
+);
+
+// حفظ المصروفات الثابتة
+
+const fixedExpenses = [];
+
+document.querySelectorAll(
+".fixedExpenseRow"
+).forEach(function(row){
+
+const name =
+
+row.querySelector(
+".fixedName"
+).value;
+
+const amount =
+
+row.querySelector(
+".fixedAmount"
+).value;
+
+fixedExpenses.push({
+
+name:name,
+amount:amount
+
+});
+
+});
+
+localStorage.setItem(
+
+"budget_fixed",
+
+JSON.stringify(
+fixedExpenses
+)
+
+);
+
+showNotification(
+"✅ تم حفظ البيانات"
+);
+
+}
+
+function loadSavedData(){
+
+const data =
+
+localStorage.getItem(
+"budget_data"
+);
+
+if(data){
+
+const parsed =
+JSON.parse(data);
+
+Object.keys(parsed)
+.forEach(function(key){
+
+if(
+document.getElementById(
+key
+)
+){
+
+document.getElementById(
+key
+).value =
+parsed[key];
+
+}
+
+});
+
+}
+
+const fixed =
+
+localStorage.getItem(
+"budget_fixed"
+);
+
+if(fixed){
+
+const rows =
+JSON.parse(fixed);
+
+document.getElementById(
+"fixedExpensesContainer"
+).innerHTML="";
+
+rows.forEach(function(item){
+
+addFixedExpense(
+item.name,
+item.amount
+);
+
+});
+
+}
+
+const result =
+
+localStorage.getItem(
+"budget_result"
+);
+
+if(result){
+
+document.getElementById(
+"result"
+).style.display =
+"block";
+
+document.getElementById(
+"result"
+).innerHTML =
+result;
+
+}
+
+}
+
+function clearSaved(){
+
+if(
+!confirm(
+"هل تريد حذف البيانات؟"
+)
+){
+return;
+}
+
+localStorage.removeItem(
+"budget_data"
+);
+
+localStorage.removeItem(
+"budget_fixed"
+);
+
+localStorage.removeItem(
+"budget_result"
+);
+
+location.reload();
+
+}
+
+function toggleCharts(){
+
+const box =
+
+document.getElementById(
+"chartContainer"
+);
+
+if(
+
+box.style.display==="" ||
+box.style.display==="none"
+
+){
+
+box.style.display =
+"block";
+
+}else{
+
+box.style.display =
+"none";
+
+}
+
+}
+
+function exportPDF(){
+
+const result =
+
+document.getElementById(
+"result"
+);
+
+if(
+result.innerText.trim()===""
+){
+
+showNotification(
+"⚠️ احسب النتائج أولاً"
+);
+
+return;
+
+}
+
+const { jsPDF } =
+window.jspdf;
+
+const pdf =
+new jsPDF();
+
+pdf.setFontSize(
+16
+);
+
+pdf.text(
+"Budget Report",
+20,
+20
+);
+
+const lines =
+
+pdf.splitTextToSize(
+result.innerText,
+170
+);
+
+pdf.text(
+lines,
+20,
+40
+);
+
+pdf.save(
+"budget-report.pdf"
+);
+
+showNotification(
+"✅ تم إنشاء PDF"
+);
+
+}
+
+function calculateBudget(){
+
+saveData();
+
+const salary =
+parseFloat(
+document.getElementById(
+"salary"
+).value
+) || 0;
+
+const extraIncome =
+parseFloat(
+document.getElementById(
+"extraIncome"
+).value
+) || 0;
+
+const investmentIncome =
+parseFloat(
+document.getElementById(
+"investmentIncome"
+).value
+) || 0;
+
+const rentalIncome =
+parseFloat(
+document.getElementById(
+"rentalIncome"
+).value
+) || 0;
+
+const otherIncome =
+parseFloat(
+document.getElementById(
+"otherIncome"
+).value
+) || 0;
+
+const annualGoal =
+parseFloat(
+document.getElementById(
+"annualGoal"
+).value
+) || 0;
+
+// إجمالي الدخل
+
+const totalIncome =
+
+salary +
+extraIncome +
+investmentIncome +
+rentalIncome +
+otherIncome;
+
+// المصروفات الثابتة
+
+let fixedExpensesTotal = 0;
+
+document.querySelectorAll(
+".fixedExpenseRow"
+).forEach(function(row){
+
+const amount =
+parseFloat(
+row.querySelector(
+".fixedAmount"
+).value
+) || 0;
+
+fixedExpensesTotal += amount;
+
+});
+
+// المصروفات المخططة
+
+const plannedRestaurants =
+parseFloat(
+document.getElementById(
+"plannedRestaurants"
+).value
+) || 0;
+
+const plannedShopping =
+parseFloat(
+document.getElementById(
+"plannedShopping"
+).value
+) || 0;
+
+const plannedFuel =
+parseFloat(
+document.getElementById(
+"plannedFuel"
+).value
+) || 0;
+
+const plannedEntertainment =
+parseFloat(
+document.getElementById(
+"plannedEntertainment"
+).value
+) || 0;
+
+const plannedOther =
+parseFloat(
+document.getElementById(
+"plannedOther"
+).value
+) || 0;
+
+const plannedExpenses =
+
+plannedRestaurants +
+plannedShopping +
+plannedFuel +
+plannedEntertainment +
+plannedOther;
+
+// المصروفات الفعلية
+
+const actualRestaurants =
+parseFloat(
+document.getElementById(
+"actualRestaurants"
+).value
+) || 0;
+
+const actualShopping =
+parseFloat(
+document.getElementById(
+"actualShopping"
+).value
+) || 0;
+
+const actualFuel =
+parseFloat(
+document.getElementById(
+"actualFuel"
+).value
+) || 0;
+
+const actualEntertainment =
+parseFloat(
+document.getElementById(
+"actualEntertainment"
+).value
+) || 0;
+
+const actualOther =
+parseFloat(
+document.getElementById(
+"actualOther"
+).value
+) || 0;
+
+const actualExpenses =
+
+actualRestaurants +
+actualShopping +
+actualFuel +
+actualEntertainment +
+actualOther;
+
+// الإجماليات
+
+const totalPlannedExpenses =
+
+fixedExpensesTotal +
+plannedExpenses;
+
+const totalActualExpenses =
+
+fixedExpensesTotal +
+actualExpenses;
+
+// الفائض
+
+const monthlySurplus =
+
+totalIncome -
+totalActualExpenses;
+
+// الادخار السنوي
+
+const annualSavings =
+
+monthlySurplus * 12;
+
+// نسبة الادخار
+
+const savingRate =
+
+totalIncome > 0
+
+?
+
+(monthlySurplus / totalIncome) * 100
+
+:
+
+0;
+
+// نسبة تحقيق الهدف
+
+const goalProgress =
+
+annualGoal > 0
+
+?
+
+(annualSavings / annualGoal) * 100
+
+:
+
+0;
+
+// تقييم الميزانية
+
+let budgetRating =
+"🔴 ضعيفة";
+
+if(savingRate >= 10){
+
+budgetRating =
+"🟡 متوسطة";
+
+}
+
+if(savingRate >= 20){
+
+budgetRating =
+"🟢 جيدة";
+
+}
+
+if(savingRate >= 35){
+
+budgetRating =
+"🟣 ممتازة";
+
+}
+
+// مقارنة المخطط والفعلي
+
+const variance =
+
+actualExpenses -
+plannedExpenses;
+
+// النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💰 إجمالي الدخل الشهري
+
+</div>
+
+<div class="resultValue">
+
+${totalIncome.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📉 المصروفات الثابتة
+
+</div>
+
+<div class="resultValue">
+
+${fixedExpensesTotal.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🛒 المصروفات المخططة
+
+</div>
+
+<div class="resultValue">
+
+${totalPlannedExpenses.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📦 المصروفات الفعلية
+
+</div>
+
+<div class="resultValue">
+
+${totalActualExpenses.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+✅ الفائض الشهري
+
+</div>
+
+<div class="resultValue">
+
+${monthlySurplus.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📈 نسبة الادخار
+
+</div>
+
+<div class="resultValue">
+
+${savingRate.toFixed(1)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💵 الادخار السنوي المتوقع
+
+</div>
+
+<div class="resultValue">
+
+${annualSavings.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🎯 نسبة تحقيق الهدف
+
+</div>
+
+<div class="resultValue">
+
+${goalProgress.toFixed(1)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🏆 تقييم الميزانية
+
+</div>
+
+<div class="resultValue">
+
+${budgetRating}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 الفرق بين المخطط والفعلي
+
+</div>
+
+<div class="resultValue">
+
+${variance.toLocaleString()}
+ريال
+
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"budget_result",
+result.innerHTML
+);
+
+// إظهار الرسوم
+
+document.getElementById(
+"chartContainer"
+).style.display =
+"block";
+
+// الرسم الأول
+
+const budgetCtx =
+document.getElementById(
+"budgetChart"
+);
+
+if(window.budgetChartInstance){
+
+window.budgetChartInstance.destroy();
+
+}
+
+window.budgetChartInstance =
+new Chart(budgetCtx,{
+
+type:"pie",
+
+data:{
+
+labels:[
+
+"المصروفات الثابتة",
+"المطاعم",
+"المشتريات",
+"الوقود",
+"الترفيه",
+"أخرى"
+
+],
+
+datasets:[{
+
+data:[
+
+fixedExpensesTotal,
+actualRestaurants,
+actualShopping,
+actualFuel,
+actualEntertainment,
+actualOther
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+// الرسم الثاني
+
+const comparisonCtx =
+document.getElementById(
+"comparisonChart"
+);
+
+if(window.comparisonChartInstance){
+
+window.comparisonChartInstance.destroy();
+
+}
+
+window.comparisonChartInstance =
+new Chart(comparisonCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"المخطط",
+"الفعلي"
+
+],
+
+datasets:[{
+
+data:[
+
+totalPlannedExpenses,
+totalActualExpenses
+
+],
+
+backgroundColor:[
+
+"#1565c0",
+"#ef6c00"
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+// الرسم الثالث
+
+const goalCtx =
+document.getElementById(
+"goalChart"
+);
+
+if(window.goalChartInstance){
+
+window.goalChartInstance.destroy();
+
+}
+
+window.goalChartInstance =
+new Chart(goalCtx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"الهدف السنوي",
+"الادخار المتوقع"
+
+],
+
+datasets:[{
+
+data:[
+
+annualGoal,
+annualSavings
+
+],
+
+backgroundColor:[
+
+"#2e7d32",
+"#8e24aa"
+
+]
+
+}]
+
+},
+
+options:{
+responsive:true
+}
+
+});
+
+showNotification(
+"✅ تم حساب الميزانية بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+</html>
+
+<div id="notification"></div>
