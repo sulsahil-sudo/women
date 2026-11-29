@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>حاسبة نسبة الدهون في الجسم</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+font-family:Tahoma,sans-serif;
+margin:0;
+padding:20px;
+background:#eef8ff;
+}
+
+.close{
+position:fixed;
+top:15px;
+right:15px;
+width:45px;
+height:45px;
+line-height:45px;
+text-align:center;
+background:#e53935;
+color:white;
+text-decoration:none;
+border-radius:50%;
+font-size:22px;
+font-weight:bold;
+z-index:999;
+}
+
+.box{
+max-width:900px;
+margin:70px auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 0 15px rgba(0,0,0,.12);
+}
+
+h2{
+text-align:center;
+color:#d84315;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin:12px 0 8px;
+font-weight:bold;
+}
+
+input,
+select{
+
+width:100%;
+padding:14px;
+font-size:18px;
+border:1px solid #ddd;
+border-radius:12px;
+
+}
+
+button{
+
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+font-size:18px;
+cursor:pointer;
+color:white;
+background:#d84315;
+
+}
+
+button:hover{
+opacity:.95;
+}
+
+.printBtn{
+background:#1565c0;
+}
+
+.resetBtn{
+background:#757575;
+}
+
+.infoBox{
+
+margin-top:12px;
+padding:12px;
+background:#fff3cd;
+border:1px solid #ffeeba;
+border-radius:12px;
+color:#856404;
+line-height:1.8;
+
+}
+
+#hipContainer{
+display:none;
+}
+
+#result{
+display:none;
+margin-top:20px;
+padding:15px;
+background:#fff3e0;
+border-radius:12px;
+}
+
+.resultCard{
+
+background:white;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+
+}
+
+.resultTitle{
+font-size:15px;
+color:#555;
+}
+
+.resultValue{
+margin-top:8px;
+font-size:24px;
+font-weight:bold;
+color:#d84315;
+}
+
+.healthScale{
+position:relative;
+height:34px;
+border-radius:20px;
+overflow:hidden;
+display:flex;
+margin-top:15px;
+}
+
+.scaleEssential{
+flex:10;
+background:#1976d2;
+}
+
+.scaleAthlete{
+flex:10;
+background:#2e7d32;
+}
+
+.scaleFitness{
+flex:10;
+background:#66bb6a;
+}
+
+.scaleAverage{
+flex:10;
+background:#ffb300;
+}
+
+.scaleHigh{
+flex:20;
+background:#c62828;
+}
+
+.scaleMarker{
+position:absolute;
+top:-5px;
+width:22px;
+height:42px;
+background:#212121;
+border:2px solid white;
+border-radius:6px;
+transform:translateX(-50%);
+z-index:10;
+}
+
+.scaleLabels{
+display:flex;
+justify-content:space-between;
+font-size:11px;
+font-weight:bold;
+margin-top:6px;
+}
+
+.chartCard{
+background:white;
+padding:15px;
+margin-top:15px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,.08);
+}
+
+.bmiLegend{
+margin-top:8px;
+text-align:center;
+font-size:12px;
+color:#555;
+line-height:1.8;
+}
+
+#chartContainer{
+display:none;
+}
+
+#bodyFatChart{
+max-height:420px;
+}
+
+#notification{
+
+display:none;
+position:fixed;
+bottom:20px;
+left:20px;
+right:20px;
+max-width:500px;
+margin:auto;
+padding:15px 50px 15px 15px;
+background:#2e7d32;
+color:white;
+border-radius:12px;
+font-weight:bold;
+z-index:9999;
+
+}
+
+#closeNotification{
+
+position:absolute;
+left:10px;
+top:50%;
+transform:translateY(-50%);
+background:none;
+border:none;
+color:white;
+font-size:18px;
+width:auto;
+margin:0;
+padding:0;
+
+}
+
+@media(prefers-color-scheme:dark){
+
+.box,
+.chartCard,
+.resultCard{
+background:#202124;
+color:#eee;
+}
+
+body{
+background:#121212;
+}
+
+.bmiLegend{
+color:#ddd;
+}
+
+.scaleMarker{
+background:white;
+border:2px solid black;
+}
+
+}
+
+@media(max-width:768px){
+
+body{
+padding:10px;
+}
+
+.box{
+padding:15px;
+}
+
+button,
+input,
+select{
+font-size:16px;
+}
+
+.resultValue{
+font-size:20px;
+}
+
+.scaleLabels{
+font-size:10px;
+}
+
+.healthScale{
+height:28px;
+}
+
+.scaleMarker{
+width:18px;
+height:34px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html"
+class="close">✖</a>
+
+<div class="box">
+
+<h2>
+🔥 حاسبة نسبة الدهون في الجسم
+</h2>
+
+<div class="infoBox">
+
+تعتمد الحاسبة على معادلة
+U.S. Navy Method
+لتقدير نسبة الدهون في الجسم.
+
+</div>
+
+<label>
+العمر
+</label>
+
+<input
+type="number"
+id="age"
+min="10"
+max="120">
+
+<label>
+الجنس
+</label>
+
+<select
+id="gender"
+onchange="toggleHipField()">
+
+<option value="male">
+ذكر
+</option>
+
+<option value="female">
+أنثى
+</option>
+
+</select>
+
+<label>
+وحدة القياس
+</label>
+
+<select
+id="measurementUnit"
+onchange="updateUnits()">
+
+<option value="metric">
+سم / كجم
+</option>
+
+<option value="imperial">
+إنش / رطل
+</option>
+
+</select>
+
+<div class="infoBox">
+
+✅ يمكن التبديل بين
+سم / كجم
+
+و
+
+إنش / رطل
+
+وسيتم تحويل القيم المدخلة تلقائياً.
+
+</div>
+
+<label id="heightLabel">
+الطول (سم)
+</label>
+
+<input
+type="number"
+id="height">
+
+<label id="weightLabel">
+الوزن (كجم)
+</label>
+
+<input
+type="number"
+id="weight">
+
+<label id="neckLabel">
+محيط الرقبة (سم)
+</label>
+
+<input
+type="number"
+id="neck">
+
+<label id="waistLabel">
+محيط الخصر (سم)
+</label>
+
+<input
+type="number"
+id="waist">
+
+<div id="hipContainer">
+
+<label id="hipLabel">
+محيط الورك (سم)
+</label>
+
+<input
+type="number"
+id="hip">
+
+</div>
+
+<button onclick="calculateBodyFat()">
+
+احسب نسبة الدهون
+
+</button>
+
+<button
+type="button"
+onclick="toggleChart()">
+
+📊 إظهار / إخفاء الرسم
+
+</button>
+
+<button
+type="button"
+onclick="downloadChart()">
+
+💾 تنزيل الرسم
+
+</button>
+
+<button
+type="button"
+onclick="resetFields()">
+
+🔄 مسح المدخلات
+
+</button>
+
+<button
+type="button"
+onclick="clearResults()">
+
+🧹 مسح النتائج
+
+</button>
+
+<button
+class="printBtn"
+onclick="window.print()">
+
+🖨️ طباعة النتائج
+
+</button>
+
+<button
+class="resetBtn"
+onclick="clearSaved()">
+
+🗑️ حذف البيانات المحفوظة
+
+</button>
+
+<div id="result"></div>
+
+<div
+id="chartContainer"
+class="chartCard">
+
+<canvas
+id="bodyFatChart">
+</canvas>
+
+</div>
+
+<div class="chartCard">
+
+<h3>
+📚 تصنيف نسبة الدهون
+</h3>
+
+<div class="bmiLegend">
+
+للرجال
+
+<br>
+
+دهون أساسية:
+1% - 5%
+
+<br>
+
+رياضي:
+6% - 13%
+
+<br>
+
+لياقة:
+14% - 17%
+
+<br>
+
+طبيعي:
+18% - 24%
+
+<br>
+
+مرتفع:
+25% فأكثر
+
+<br><br>
+
+للنساء
+
+<br>
+
+دهون أساسية:
+10% - 13%
+
+<br>
+
+رياضية:
+14% - 20%
+
+<br>
+
+لياقة:
+21% - 24%
+
+<br>
+
+طبيعي:
+25% - 31%
+
+<br>
+
+مرتفع:
+32% فأكثر
+
+</div>
+
+</div>
+
+<div id="notification">
+
+<span id="notificationText"></span>
+
+<button
+id="closeNotification"
+onclick="hideNotification()">
+
+✖
+
+</button>
+  <script>
+
+window.onload=function(){
+
+document.body.dataset.unit =
+"metric";
+
+toggleHipField();
+
+const age=
+localStorage.getItem(
+"fat_age"
+);
+
+const gender=
+localStorage.getItem(
+"fat_gender"
+);
+
+const unit=
+localStorage.getItem(
+"fat_unit"
+);
+
+const height=
+localStorage.getItem(
+"fat_height"
+);
+
+const weight=
+localStorage.getItem(
+"fat_weight"
+);
+
+const neck=
+localStorage.getItem(
+"fat_neck"
+);
+
+const waist=
+localStorage.getItem(
+"fat_waist"
+);
+
+const hip=
+localStorage.getItem(
+"fat_hip"
+);
+
+const savedResult=
+localStorage.getItem(
+"fat_result"
+);
+
+if(age)
+document.getElementById(
+"age"
+).value=age;
+
+if(gender)
+document.getElementById(
+"gender"
+).value=gender;
+
+if(unit)
+document.getElementById(
+"measurementUnit"
+).value=unit;
+
+if(height)
+document.getElementById(
+"height"
+).value=height;
+
+if(weight)
+document.getElementById(
+"weight"
+).value=weight;
+
+if(neck)
+document.getElementById(
+"neck"
+).value=neck;
+
+if(waist)
+document.getElementById(
+"waist"
+).value=waist;
+
+if(hip)
+document.getElementById(
+"hip"
+).value=hip;
+
+toggleHipField();
+
+if(unit){
+
+document.body.dataset.unit="metric";
+
+updateUnits();
+
+}
+
+if(savedResult){
+
+document.getElementById(
+"result"
+).style.display=
+"block";
+
+document.getElementById(
+"result"
+).innerHTML=
+savedResult;
+
+}
+
+};
+
+function hideNotification(){
+
+document.getElementById(
+"notification"
+).style.display=
+"none";
+
+}
+
+function showNotification(message){
+
+const notification=
+document.getElementById(
+"notification"
+);
+
+const text=
+document.getElementById(
+"notificationText"
+);
+
+text.innerText=message;
+
+notification.style.display=
+"block";
+
+clearTimeout(
+window.notificationTimeout
+);
+
+window.notificationTimeout=
+setTimeout(function(){
+
+hideNotification();
+
+},3000);
+
+}
+
+function toggleHipField(){
+
+const gender=
+document.getElementById(
+"gender"
+).value;
+
+const hipContainer=
+document.getElementById(
+"hipContainer"
+);
+
+if(gender==="female"){
+
+hipContainer.style.display=
+"block";
+
+}else{
+
+hipContainer.style.display=
+"none";
+
+}
+
+}
+
+function updateUnits(){
+
+const unit=
+document.getElementById(
+"measurementUnit"
+).value;
+
+const currentUnit=
+document.body.dataset.unit
+|| "metric";
+
+if(currentUnit===unit){
+return;
+}
+
+const height=
+document.getElementById(
+"height"
+);
+
+const weight=
+document.getElementById(
+"weight"
+);
+
+const neck=
+document.getElementById(
+"neck"
+);
+
+const waist=
+document.getElementById(
+"waist"
+);
+
+const hip=
+document.getElementById(
+"hip"
+);
+
+if(unit==="imperial"){
+
+if(height.value)
+height.value=
+(height.value/2.54)
+.toFixed(1);
+
+if(weight.value)
+weight.value=
+(weight.value*2.20462)
+.toFixed(1);
+
+if(neck.value)
+neck.value=
+(neck.value/2.54)
+.toFixed(1);
+
+if(waist.value)
+waist.value=
+(waist.value/2.54)
+.toFixed(1);
+
+if(hip.value)
+hip.value=
+(hip.value/2.54)
+.toFixed(1);
+
+document.getElementById(
+"heightLabel"
+).innerText=
+"الطول (إنش)";
+
+document.getElementById(
+"weightLabel"
+).innerText=
+"الوزن (رطل)";
+
+document.getElementById(
+"neckLabel"
+).innerText=
+"محيط الرقبة (إنش)";
+
+document.getElementById(
+"waistLabel"
+).innerText=
+"محيط الخصر (إنش)";
+
+document.getElementById(
+"hipLabel"
+).innerText=
+"محيط الورك (إنش)";
+
+}else{
+
+if(height.value)
+height.value=
+(height.value*2.54)
+.toFixed(1);
+
+if(weight.value)
+weight.value=
+(weight.value/2.20462)
+.toFixed(1);
+
+if(neck.value)
+neck.value=
+(neck.value*2.54)
+.toFixed(1);
+
+if(waist.value)
+waist.value=
+(waist.value*2.54)
+.toFixed(1);
+
+if(hip.value)
+hip.value=
+(hip.value*2.54)
+.toFixed(1);
+
+document.getElementById(
+"heightLabel"
+).innerText=
+"الطول (سم)";
+
+document.getElementById(
+"weightLabel"
+).innerText=
+"الوزن (كجم)";
+
+document.getElementById(
+"neckLabel"
+).innerText=
+"محيط الرقبة (سم)";
+
+document.getElementById(
+"waistLabel"
+).innerText=
+"محيط الخصر (سم)";
+
+document.getElementById(
+"hipLabel"
+).innerText=
+"محيط الورك (سم)";
+
+}
+
+document.body.dataset.unit=
+unit;
+
+}
+
+function resetFields(){
+
+document.getElementById(
+"age"
+).value="";
+
+document.getElementById(
+"height"
+).value="";
+
+document.getElementById(
+"weight"
+).value="";
+
+document.getElementById(
+"neck"
+).value="";
+
+document.getElementById(
+"waist"
+).value="";
+
+document.getElementById(
+"hip"
+).value="";
+
+document.getElementById(
+"gender"
+).value="male";
+
+document.getElementById(
+"measurementUnit"
+).value="metric";
+
+document.body.dataset.unit=
+"metric";
+
+toggleHipField();
+
+showNotification(
+"✅ تم مسح المدخلات"
+);
+
+}
+
+function clearResults(){
+
+document.getElementById(
+"result"
+).innerHTML="";
+
+document.getElementById(
+"result"
+).style.display=
+"none";
+
+localStorage.removeItem(
+"fat_result"
+);
+
+showNotification(
+"✅ تم مسح النتائج"
+);
+
+}
+
+function toggleChart(){
+
+const container=
+document.getElementById(
+"chartContainer"
+);
+
+if(
+container.style.display==="none"
+){
+
+container.style.display=
+"block";
+
+}else{
+
+container.style.display=
+"none";
+
+}
+
+}
+
+function downloadChart(){
+
+if(
+!window.bodyFatChartInstance
+){
+
+showNotification(
+"⚠️ احسب النتيجة أولاً"
+);
+
+return;
+
+}
+
+const canvas=
+document.getElementById(
+"bodyFatChart"
+);
+
+const link=
+document.createElement("a");
+
+link.download=
+"body-fat-chart.png";
+
+link.href=
+canvas.toDataURL(
+"image/png",
+1.0
+);
+
+link.click();
+
+showNotification(
+"✅ تم تنزيل الرسم"
+);
+
+}
+
+function clearSaved(){
+
+if(
+!confirm(
+"هل أنت متأكد من حذف البيانات المحفوظة؟"
+)
+){
+return;
+}
+
+localStorage.removeItem(
+"fat_age"
+);
+
+localStorage.removeItem(
+"fat_gender"
+);
+
+localStorage.removeItem(
+"fat_unit"
+);
+
+localStorage.removeItem(
+"fat_height"
+);
+
+localStorage.removeItem(
+"fat_weight"
+);
+
+localStorage.removeItem(
+"fat_neck"
+);
+
+localStorage.removeItem(
+"fat_waist"
+);
+
+localStorage.removeItem(
+"fat_hip"
+);
+
+localStorage.removeItem(
+"fat_result"
+);
+
+resetFields();
+
+clearResults();
+
+showNotification(
+"✅ تم حذف البيانات المحفوظة"
+);
+
+}
+
+function calculateBodyFat(){
+
+let age=
+parseFloat(
+document.getElementById(
+"age"
+).value
+);
+
+let height=
+parseFloat(
+document.getElementById(
+"height"
+).value
+);
+
+let weight=
+parseFloat(
+document.getElementById(
+"weight"
+).value
+);
+
+let neck=
+parseFloat(
+document.getElementById(
+"neck"
+).value
+);
+
+let waist=
+parseFloat(
+document.getElementById(
+"waist"
+).value
+);
+
+let hip=
+parseFloat(
+document.getElementById(
+"hip"
+).value
+);
+
+const gender=
+document.getElementById(
+"gender"
+).value;
+
+const unit=
+document.getElementById(
+"measurementUnit"
+).value;
+
+if(
+isNaN(age)||
+isNaN(height)||
+isNaN(weight)||
+isNaN(neck)||
+isNaN(waist)
+){
+
+showNotification(
+"⚠️ أكمل جميع البيانات المطلوبة"
+);
+
+return;
+
+}
+
+if(
+gender==="female" &&
+isNaN(hip)
+){
+
+showNotification(
+"⚠️ أدخل محيط الورك"
+);
+
+return;
+
+}
+
+localStorage.setItem(
+"fat_age",
+age
+);
+
+localStorage.setItem(
+"fat_gender",
+gender
+);
+
+localStorage.setItem(
+"fat_unit",
+unit
+);
+
+localStorage.setItem(
+"fat_height",
+height
+);
+
+localStorage.setItem(
+"fat_weight",
+weight
+);
+
+localStorage.setItem(
+"fat_neck",
+neck
+);
+
+localStorage.setItem(
+"fat_waist",
+waist
+);
+
+localStorage.setItem(
+"fat_hip",
+isNaN(hip) ? "" : hip
+);
+  // تحويل الوحدات إلى النظام المتري للحساب
+
+if(unit==="imperial"){
+
+height = height * 2.54;
+
+weight = weight / 2.20462;
+
+neck = neck * 2.54;
+
+waist = waist * 2.54;
+
+if(!isNaN(hip)){
+
+hip = hip * 2.54;
+
+}
+
+}
+
+// حساب نسبة الدهون بطريقة U.S. Navy
+
+let bodyFat;
+
+if(gender==="male"){
+
+bodyFat =
+
+495 /
+(
+1.0324 -
+0.19077 *
+Math.log10(
+waist - neck
+)
++
+0.15456 *
+Math.log10(
+height
+)
+)
+- 450;
+
+}else{
+
+bodyFat =
+
+495 /
+(
+1.29579 -
+0.35004 *
+Math.log10(
+waist + hip - neck
+)
++
+0.22100 *
+Math.log10(
+height
+)
+)
+- 450;
+
+}
+
+if(
+isNaN(bodyFat) ||
+!isFinite(bodyFat)
+){
+
+showNotification(
+"⚠️ تحقق من القياسات المدخلة"
+);
+
+return;
+
+}
+
+bodyFat =
+Math.max(
+0,
+bodyFat
+);
+
+// كتلة الدهون
+
+const fatMass =
+
+weight *
+(bodyFat / 100);
+
+// الكتلة الخالية من الدهون
+
+const leanMass =
+
+weight -
+fatMass;
+
+// التصنيف
+
+let category="";
+let note="";
+let markerPosition=50;
+
+if(gender==="male"){
+
+if(bodyFat < 6){
+
+category="دهون أساسية";
+note="النسبة منخفضة جداً.";
+
+markerPosition=10;
+
+}
+else if(bodyFat < 14){
+
+category="رياضي";
+
+note="ضمن مستويات الرياضيين.";
+
+markerPosition=30;
+
+}
+else if(bodyFat < 18){
+
+category="لياقة";
+
+note="ضمن مستوى جيد.";
+
+markerPosition=50;
+
+}
+else if(bodyFat < 25){
+
+category="طبيعي";
+
+note="ضمن النطاق الطبيعي.";
+
+markerPosition=70;
+
+}
+else{
+
+category="مرتفع";
+
+note="ينصح بتحسين نمط الحياة.";
+
+markerPosition=90;
+
+}
+
+}else{
+
+if(bodyFat < 14){
+
+category="دهون أساسية";
+
+note="النسبة منخفضة جداً.";
+
+markerPosition=10;
+
+}
+else if(bodyFat < 21){
+
+category="رياضية";
+
+note="ضمن مستويات الرياضيين.";
+
+markerPosition=30;
+
+}
+else if(bodyFat < 25){
+
+category="لياقة";
+
+note="ضمن مستوى جيد.";
+
+markerPosition=50;
+
+}
+else if(bodyFat < 32){
+
+category="طبيعي";
+
+note="ضمن النطاق الطبيعي.";
+
+markerPosition=70;
+
+}
+else{
+
+category="مرتفع";
+
+note="ينصح بتحسين نمط الحياة.";
+
+markerPosition=90;
+
+}
+
+}
+
+// عرض النتائج
+
+const result =
+document.getElementById(
+"result"
+);
+
+result.style.display =
+"block";
+
+result.innerHTML = `
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🔥 نسبة الدهون
+
+</div>
+
+<div class="resultValue">
+
+${bodyFat.toFixed(1)}%
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+⚖️ كتلة الدهون
+
+</div>
+
+<div class="resultValue">
+
+${fatMass.toFixed(1)} كجم
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+💪 الكتلة الخالية من الدهون
+
+</div>
+
+<div class="resultValue">
+
+${leanMass.toFixed(1)} كجم
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📊 التصنيف
+
+</div>
+
+<div class="resultValue">
+
+${category}
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+📈 مؤشر نسبة الدهون
+
+</div>
+
+<div class="healthScale">
+
+<div class="scaleEssential"></div>
+
+<div class="scaleAthlete"></div>
+
+<div class="scaleFitness"></div>
+
+<div class="scaleAverage"></div>
+
+<div class="scaleHigh"></div>
+
+<div
+class="scaleMarker"
+style="
+left:${markerPosition}%;">
+</div>
+
+</div>
+
+<div class="scaleLabels">
+
+<span>أساسية</span>
+
+<span>رياضي</span>
+
+<span>لياقة</span>
+
+<span>طبيعي</span>
+
+<span>مرتفع</span>
+
+</div>
+
+</div>
+
+<div class="resultCard">
+
+<div class="resultTitle">
+
+🩺 ملاحظة صحية
+
+</div>
+
+<div>
+
+${note}
+
+<br><br>
+
+هذه النتيجة تقديرية وتعتمد على القياسات المدخلة.
+
+</div>
+
+</div>
+
+`;
+
+localStorage.setItem(
+"fat_result",
+result.innerHTML
+);
+
+// إظهار الرسم
+
+document.getElementById(
+"chartContainer"
+).style.display =
+"block";
+
+// الرسم البياني
+
+const ctx =
+document.getElementById(
+"bodyFatChart"
+);
+
+if(
+window.bodyFatChartInstance
+){
+
+window.bodyFatChartInstance
+.destroy();
+
+}
+
+window.bodyFatChartInstance =
+new Chart(ctx,{
+
+type:"bar",
+
+data:{
+
+labels:[
+
+"نسبة الدهون",
+"كتلة الدهون",
+"الكتلة الخالية"
+
+],
+
+datasets:[{
+
+label:"القيم",
+
+data:[
+
+bodyFat,
+fatMass,
+leanMass
+
+],
+
+backgroundColor:[
+
+"#d84315",
+"#f57c00",
+"#2e7d32"
+
+]
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+
+y:{
+beginAtZero:true
+}
+
+}
+
+}
+
+});
+
+showNotification(
+"✅ تم حساب نسبة الدهون بنجاح"
+);
+
+}
+
+</script>
+
+</body>
+
+</html>
+
+</div>
